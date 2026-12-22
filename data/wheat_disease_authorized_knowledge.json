@@ -1,0 +1,634 @@
+{
+  "diseases": [
+    {
+      "name": "小麦条锈病",
+      "latin_name": "Puccinia striiformis f. sp. tritici",
+      "recommended_pesticides": [
+        {
+          "name": "三唑酮",
+          "active_ingredient": "triadimefon",
+          "recommended_dosage": "15-20g/亩",
+          "concentration": "20%乳油"
+        },
+        {
+          "name": "戊唑醇",
+          "active_ingredient": "tebuconazole",
+          "recommended_dosage": "10-15g/亩",
+          "concentration": "43%悬浮剂"
+        },
+        {
+          "name": "丙环唑",
+          "active_ingredient": "propiconazole",
+          "recommended_dosage": "30-40g/亩",
+          "concentration": "25%乳油"
+        }
+      ]
+    },
+    {
+      "name": "小麦叶锈病",
+      "latin_name": "Puccinia triticina",
+      "recommended_pesticides": [
+        {
+          "name": "三唑酮",
+          "active_ingredient": "triadimefon",
+          "recommended_dosage": "15-20g/亩",
+          "concentration": "20%乳油"
+        },
+        {
+          "name": "戊唑醇",
+          "active_ingredient": "tebuconazole",
+          "recommended_dosage": "10-15g/亩",
+          "concentration": "43%悬浮剂"
+        },
+        {
+          "name": "氟环唑",
+          "active_ingredient": "epoxiconazole",
+          "recommended_dosage": "40-60g/亩",
+          "concentration": "12.5%悬浮剂"
+        }
+      ]
+    },
+    {
+      "name": "小麦秆锈病",
+      "latin_name": "Puccinia graminis f. sp. tritici",
+      "recommended_pesticides": [
+        {
+          "name": "三唑酮",
+          "active_ingredient": "triadimefon",
+          "recommended_dosage": "15-20g/亩",
+          "concentration": "20%乳油"
+        },
+        {
+          "name": "戊唑醇",
+          "active_ingredient": "tebuconazole",
+          "recommended_dosage": "10-15g/亩",
+          "concentration": "43%悬浮剂"
+        }
+      ]
+    },
+    {
+      "name": "小麦锈病",
+      "latin_name": "Puccinia spp.",
+      "recommended_pesticides": [
+        {
+          "name": "三唑酮",
+          "active_ingredient": "triadimefon",
+          "recommended_dosage": "15-20g/亩",
+          "concentration": "20%乳油"
+        },
+        {
+          "name": "戊唑醇",
+          "active_ingredient": "tebuconazole",
+          "recommended_dosage": "10-15g/亩",
+          "concentration": "43%悬浮剂"
+        }
+      ]
+    },
+    {
+      "name": "小麦赤霉病",
+      "latin_name": "Fusarium graminearum",
+      "recommended_pesticides": [
+        {
+          "name": "多菌灵",
+          "active_ingredient": "carbendazim",
+          "recommended_dosage": "50-75g/亩",
+          "concentration": "50%可湿性粉剂"
+        },
+        {
+          "name": "戊唑醇",
+          "active_ingredient": "tebuconazole",
+          "recommended_dosage": "10-15g/亩",
+          "concentration": "43%悬浮剂"
+        },
+        {
+          "name": "氰烯菌酯",
+          "active_ingredient": "phenamacril",
+          "recommended_dosage": "100-150g/亩",
+          "concentration": "25%悬浮剂"
+        },
+        {
+          "name": "咪鲜胺",
+          "active_ingredient": "prochloraz",
+          "recommended_dosage": "40-60g/亩",
+          "concentration": "25%乳油"
+        },
+        {
+          "name": "丙硫菌唑",
+          "active_ingredient": "prothioconazole",
+          "recommended_dosage": "30-45g/亩",
+          "concentration": "30%可分散油悬浮剂"
+        }
+      ]
+    },
+    {
+      "name": "小麦白粉病",
+      "latin_name": "Blumeria graminis f. sp. tritici",
+      "recommended_pesticides": [
+        {
+          "name": "三唑酮",
+          "active_ingredient": "triadimefon",
+          "recommended_dosage": "15-20g/亩",
+          "concentration": "20%乳油"
+        },
+        {
+          "name": "烯唑醇",
+          "active_ingredient": "diniconazole",
+          "recommended_dosage": "8-10g/亩",
+          "concentration": "12.5%可湿性粉剂"
+        },
+        {
+          "name": "粉锈宁",
+          "active_ingredient": "triadimefon",
+          "recommended_dosage": "15-20g/亩",
+          "concentration": "20%乳油"
+        },
+        {
+          "name": "嘧菌酯",
+          "active_ingredient": "azoxystrobin",
+          "recommended_dosage": "30-50g/亩",
+          "concentration": "25%悬浮剂"
+        }
+      ]
+    },
+    {
+      "name": "小麦纹枯病",
+      "latin_name": "Rhizoctonia cerealis",
+      "recommended_pesticides": [
+        {
+          "name": "井冈霉素",
+          "active_ingredient": "validamycin",
+          "recommended_dosage": "25-50g/亩",
+          "concentration": "5%水剂"
+        },
+        {
+          "name": "噻呋酰胺",
+          "active_ingredient": "thifluzamide",
+          "recommended_dosage": "20-30g/亩",
+          "concentration": "24%悬浮剂"
+        },
+        {
+          "name": "戊唑醇",
+          "active_ingredient": "tebuconazole",
+          "recommended_dosage": "10-15g/亩",
+          "concentration": "43%悬浮剂"
+        }
+      ]
+    },
+    {
+      "name": "小麦全蚀病",
+      "latin_name": "Gaeumannomyces graminis var. tritici",
+      "recommended_pesticides": [
+        {
+          "name": "硅噻菌胺",
+          "active_ingredient": "silthiofam",
+          "recommended_dosage": "20-30g/亩",
+          "concentration": "12.5%悬浮种衣剂"
+        },
+        {
+          "name": "苯醚甲环唑",
+          "active_ingredient": "difenoconazole",
+          "recommended_dosage": "20-30g/亩",
+          "concentration": "3%悬浮种衣剂"
+        },
+        {
+          "name": "三唑酮",
+          "active_ingredient": "triadimefon",
+          "recommended_dosage": "15-20g/亩",
+          "concentration": "20%乳油"
+        }
+      ]
+    },
+    {
+      "name": "小麦根腐病",
+      "latin_name": "Bipolaris sorokiniana",
+      "recommended_pesticides": [
+        {
+          "name": "咯菌腈",
+          "active_ingredient": "fludioxonil",
+          "recommended_dosage": "15-25g/亩",
+          "concentration": "2.5%悬浮种衣剂"
+        },
+        {
+          "name": "苯醚甲环唑",
+          "active_ingredient": "difenoconazole",
+          "recommended_dosage": "20-30g/亩",
+          "concentration": "10%水分散粒剂"
+        },
+        {
+          "name": "戊唑醇",
+          "active_ingredient": "tebuconazole",
+          "recommended_dosage": "10-15g/亩",
+          "concentration": "6%悬浮种衣剂"
+        }
+      ]
+    },
+    {
+      "name": "小麦茎基腐病",
+      "latin_name": "Fusarium pseudograminearum",
+      "recommended_pesticides": [
+        {
+          "name": "咯菌腈",
+          "active_ingredient": "fludioxonil",
+          "recommended_dosage": "15-25g/亩",
+          "concentration": "2.5%悬浮种衣剂"
+        },
+        {
+          "name": "丙硫菌唑",
+          "active_ingredient": "prothioconazole",
+          "recommended_dosage": "30-45g/亩",
+          "concentration": "30%可分散油悬浮剂"
+        },
+        {
+          "name": "戊唑醇",
+          "active_ingredient": "tebuconazole",
+          "recommended_dosage": "10-15g/亩",
+          "concentration": "43%悬浮剂"
+        }
+      ]
+    },
+    {
+      "name": "小麦散黑穗病",
+      "latin_name": "Ustilago tritici",
+      "recommended_pesticides": [
+        {
+          "name": "戊唑醇",
+          "active_ingredient": "tebuconazole",
+          "recommended_dosage": "10-15g/亩",
+          "concentration": "6%悬浮种衣剂"
+        },
+        {
+          "name": "萎锈灵",
+          "active_ingredient": "carboxin",
+          "recommended_dosage": "20-30g/亩",
+          "concentration": "40%悬浮剂"
+        }
+      ]
+    },
+    {
+      "name": "小麦网腥黑穗病",
+      "latin_name": "Tilletia caries",
+      "recommended_pesticides": [
+        {
+          "name": "苯醚甲环唑",
+          "active_ingredient": "difenoconazole",
+          "recommended_dosage": "20-30g/亩",
+          "concentration": "3%悬浮种衣剂"
+        },
+        {
+          "name": "戊唑醇",
+          "active_ingredient": "tebuconazole",
+          "recommended_dosage": "10-15g/亩",
+          "concentration": "6%悬浮种衣剂"
+        }
+      ]
+    },
+    {
+      "name": "小麦光腥黑穗病",
+      "latin_name": "Tilletia laevis",
+      "recommended_pesticides": [
+        {
+          "name": "苯醚甲环唑",
+          "active_ingredient": "difenoconazole",
+          "recommended_dosage": "20-30g/亩",
+          "concentration": "3%悬浮种衣剂"
+        },
+        {
+          "name": "三唑酮",
+          "active_ingredient": "triadimefon",
+          "recommended_dosage": "15-20g/亩",
+          "concentration": "20%乳油"
+        }
+      ]
+    },
+    {
+      "name": "小麦矮腥黑穗病",
+      "latin_name": "Tilletia controversa",
+      "recommended_pesticides": [
+        {
+          "name": "苯醚甲环唑",
+          "active_ingredient": "difenoconazole",
+          "recommended_dosage": "20-30g/亩",
+          "concentration": "3%悬浮种衣剂"
+        },
+        {
+          "name": "戊唑醇",
+          "active_ingredient": "tebuconazole",
+          "recommended_dosage": "10-15g/亩",
+          "concentration": "6%悬浮种衣剂"
+        }
+      ]
+    },
+    {
+      "name": "小麦腥黑穗病",
+      "latin_name": "Tilletia spp.",
+      "recommended_pesticides": [
+        {
+          "name": "苯醚甲环唑",
+          "active_ingredient": "difenoconazole",
+          "recommended_dosage": "20-30g/亩",
+          "concentration": "3%悬浮种衣剂"
+        },
+        {
+          "name": "戊唑醇",
+          "active_ingredient": "tebuconazole",
+          "recommended_dosage": "10-15g/亩",
+          "concentration": "6%悬浮种衣剂"
+        }
+      ]
+    },
+    {
+      "name": "小麦黑穗病",
+      "latin_name": "Ustilago & Tilletia spp.",
+      "recommended_pesticides": [
+        {
+          "name": "三唑酮",
+          "active_ingredient": "triadimefon",
+          "recommended_dosage": "15-20g/亩",
+          "concentration": "20%乳油"
+        },
+        {
+          "name": "戊唑醇",
+          "active_ingredient": "tebuconazole",
+          "recommended_dosage": "10-15g/亩",
+          "concentration": "6%悬浮种衣剂"
+        }
+      ]
+    },
+    {
+      "name": "小麦秆黑粉病",
+      "latin_name": "Urocystis agropyri",
+      "recommended_pesticides": [
+        {
+          "name": "戊唑醇",
+          "active_ingredient": "tebuconazole",
+          "recommended_dosage": "10-15g/亩",
+          "concentration": "6%悬浮种衣剂"
+        },
+        {
+          "name": "三唑酮",
+          "active_ingredient": "triadimefon",
+          "recommended_dosage": "15-20g/亩",
+          "concentration": "15%可湿性粉剂"
+        }
+      ]
+    },
+    {
+      "name": "小麦叶枯病",
+      "latin_name": "Zymoseptoria tritici",
+      "recommended_pesticides": [
+        {
+          "name": "吡唑醚菌酯",
+          "active_ingredient": "pyraclostrobin",
+          "recommended_dosage": "20-30g/亩",
+          "concentration": "25%乳油"
+        },
+        {
+          "name": "丙环唑",
+          "active_ingredient": "propiconazole",
+          "recommended_dosage": "30-40g/亩",
+          "concentration": "25%乳油"
+        },
+        {
+          "name": "戊唑醇",
+          "active_ingredient": "tebuconazole",
+          "recommended_dosage": "10-15g/亩",
+          "concentration": "43%悬浮剂"
+        }
+      ]
+    },
+    {
+      "name": "小麦颖枯病",
+      "latin_name": "Parastagonospora nodorum",
+      "recommended_pesticides": [
+        {
+          "name": "丙环唑",
+          "active_ingredient": "propiconazole",
+          "recommended_dosage": "30-40g/亩",
+          "concentration": "25%乳油"
+        },
+        {
+          "name": "戊唑醇",
+          "active_ingredient": "tebuconazole",
+          "recommended_dosage": "10-15g/亩",
+          "concentration": "43%悬浮剂"
+        },
+        {
+          "name": "嘧菌酯",
+          "active_ingredient": "azoxystrobin",
+          "recommended_dosage": "30-50g/亩",
+          "concentration": "25%悬浮剂"
+        }
+      ]
+    },
+    {
+      "name": "小麦秆枯病",
+      "latin_name": "Microdochium majus",
+      "recommended_pesticides": [
+        {
+          "name": "甲基硫菌灵",
+          "active_ingredient": "thiophanate-methyl",
+          "recommended_dosage": "60-80g/亩",
+          "concentration": "70%可湿性粉剂"
+        },
+        {
+          "name": "多菌灵",
+          "active_ingredient": "carbendazim",
+          "recommended_dosage": "50-75g/亩",
+          "concentration": "50%可湿性粉剂"
+        }
+      ]
+    },
+    {
+      "name": "小麦雪腐叶枯病",
+      "latin_name": "Microdochium nivale",
+      "recommended_pesticides": [
+        {
+          "name": "咯菌腈",
+          "active_ingredient": "fludioxonil",
+          "recommended_dosage": "15-25g/亩",
+          "concentration": "2.5%悬浮种衣剂"
+        },
+        {
+          "name": "甲基硫菌灵",
+          "active_ingredient": "thiophanate-methyl",
+          "recommended_dosage": "60-80g/亩",
+          "concentration": "70%可湿性粉剂"
+        }
+      ]
+    },
+    {
+      "name": "小麦白秆病",
+      "latin_name": "Selenophoma donacis",
+      "recommended_pesticides": [
+        {
+          "name": "多菌灵",
+          "active_ingredient": "carbendazim",
+          "recommended_dosage": "50-75g/亩",
+          "concentration": "50%可湿性粉剂"
+        },
+        {
+          "name": "代森锰锌",
+          "active_ingredient": "mancozeb",
+          "recommended_dosage": "100-150g/亩",
+          "concentration": "80%可湿性粉剂"
+        }
+      ]
+    },
+    {
+      "name": "小麦眼斑病",
+      "latin_name": "Oculimacula yallundae",
+      "recommended_pesticides": [
+        {
+          "name": "咪鲜胺",
+          "active_ingredient": "prochloraz",
+          "recommended_dosage": "40-60g/亩",
+          "concentration": "25%乳油"
+        },
+        {
+          "name": "苯醚甲环唑",
+          "active_ingredient": "difenoconazole",
+          "recommended_dosage": "20-30g/亩",
+          "concentration": "10%水分散粒剂"
+        }
+      ]
+    },
+    {
+      "name": "小麦黑颖病",
+      "latin_name": "Xanthomonas translucens pv. undulosa",
+      "recommended_pesticides": [
+        {
+          "name": "噻菌铜",
+          "active_ingredient": "thiodiazole-copper",
+          "recommended_dosage": "80-120g/亩",
+          "concentration": "20%悬浮剂"
+        },
+        {
+          "name": "春雷霉素",
+          "active_ingredient": "kasugamycin",
+          "recommended_dosage": "60-80g/亩",
+          "concentration": "2%水剂"
+        }
+      ]
+    },
+    {
+      "name": "小麦黄矮病",
+      "latin_name": "Barley yellow dwarf virus (BYDV)",
+      "recommended_pesticides": [
+        {
+          "name": "吡虫啉",
+          "active_ingredient": "imidacloprid",
+          "recommended_dosage": "15-25g/亩",
+          "concentration": "10%可湿性粉剂"
+        },
+        {
+          "name": "啶虫脒",
+          "active_ingredient": "acetamiprid",
+          "recommended_dosage": "10-15g/亩",
+          "concentration": "20%可溶粉剂"
+        }
+      ]
+    },
+    {
+      "name": "小麦丛矮病",
+      "latin_name": "Northern cereal mosaic virus (NCMV)",
+      "recommended_pesticides": [
+        {
+          "name": "吡虫啉",
+          "active_ingredient": "imidacloprid",
+          "recommended_dosage": "15-25g/亩",
+          "concentration": "10%可湿性粉剂"
+        },
+        {
+          "name": "噻虫嗪",
+          "active_ingredient": "thiamethoxam",
+          "recommended_dosage": "10-15g/亩",
+          "concentration": "25%水分散粒剂"
+        }
+      ]
+    },
+    {
+      "name": "小麦红矮病",
+      "latin_name": "Wheat red dwarf virus",
+      "recommended_pesticides": [
+        {
+          "name": "吡虫啉",
+          "active_ingredient": "imidacloprid",
+          "recommended_dosage": "15-25g/亩",
+          "concentration": "10%可湿性粉剂"
+        }
+      ]
+    },
+    {
+      "name": "小麦土传花叶病",
+      "latin_name": "Wheat yellow mosaic virus (WYMV)",
+      "recommended_pesticides": [
+        {
+          "name": "氨基寡糖素",
+          "active_ingredient": "oligosaccharins",
+          "recommended_dosage": "40-60g/亩",
+          "concentration": "5%水剂"
+        }
+      ]
+    },
+    {
+      "name": "小麦线条花叶病",
+      "latin_name": "Wheat streak mosaic virus (WSMV)",
+      "recommended_pesticides": [
+        {
+          "name": "阿维菌素",
+          "active_ingredient": "abamectin",
+          "recommended_dosage": "20-30g/亩",
+          "concentration": "1.8%乳油"
+        }
+      ]
+    },
+    {
+      "name": "小麦病毒病",
+      "latin_name": "Wheat mosaic & dwarf viruses",
+      "recommended_pesticides": [
+        {
+          "name": "吡虫啉",
+          "active_ingredient": "imidacloprid",
+          "recommended_dosage": "15-25g/亩",
+          "concentration": "10%可湿性粉剂"
+        },
+        {
+          "name": "氨基寡糖素",
+          "active_ingredient": "oligosaccharins",
+          "recommended_dosage": "40-60g/亩",
+          "concentration": "5%水剂"
+        }
+      ]
+    },
+    {
+      "name": "小麦线虫病",
+      "latin_name": "Anguina tritici",
+      "recommended_pesticides": [
+        {
+          "name": "阿维菌素",
+          "active_ingredient": "abamectin",
+          "recommended_dosage": "20-30g/亩",
+          "concentration": "1.8%乳油"
+        }
+      ]
+    },
+    {
+      "name": "小麦霜霉病",
+      "latin_name": "Sclerophthora macrospora",
+      "recommended_pesticides": [
+        {
+          "name": "甲霜灵",
+          "active_ingredient": "metalaxyl",
+          "recommended_dosage": "40-60g/亩",
+          "concentration": "25%可湿性粉剂"
+        },
+        {
+          "name": "霜脲氰",
+          "active_ingredient": "cymoxanil",
+          "recommended_dosage": "50-70g/亩",
+          "concentration": "72%可湿性粉剂"
+        }
+      ]
+    }
+  ]
+}

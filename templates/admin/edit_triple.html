@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>编辑三元组 #{{ triple.id }} - 数据管理</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/theme.css') }}" rel="stylesheet">
+</head>
+<body>
+    {% set active_nav = 'admin' %}
+    {% include '_navbar.html' %}
+
+    <div class="page-shell-narrow" style="max-width: 780px;">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title"><i class="fas fa-edit"></i>编辑知识三元组 #{{ triple.id }}</h1>
+                <p class="page-subtitle">修改三元组实体、关系与置信度</p>
+            </div>
+            <a href="{{ url_for('admin.disease_detail', disease_id=triple.disease_id) }}" class="btn btn-soft-secondary">
+                <i class="fas fa-arrow-left me-1"></i>返回病害详情
+            </a>
+        </div>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-info alert-dismissible fade show mb-4" role="alert">
+                        <i class="fas fa-info-circle me-2"></i>{{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-sliders"></i>修改内容</h3>
+            </div>
+            <div class="card-body">
+                <form action="{{ url_for('admin.edit_triple', triple_id=triple.id) }}" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="head_entity" class="form-label">头实体</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-seedling"></i></span>
+                                <input type="text" class="form-control" id="head_entity" name="head_entity" value="{{ triple.head_entity }}" required>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="relation" class="form-label">关系类型</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-link"></i></span>
+                                <input type="text" class="form-control" id="relation" name="relation" value="{{ triple.relation }}" required>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <label for="tail_entity" class="form-label">尾实体内容</label>
+                            <textarea class="form-control" id="tail_entity" name="tail_entity" rows="3" required>{{ triple.tail_entity }}</textarea>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="source" class="form-label">数据来源</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-database"></i></span>
+                                <input type="text" class="form-control" id="source" name="source" value="{{ triple.source or '' }}">
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="confidence" class="form-label">置信度（0 ~ 1）</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-percent"></i></span>
+                                <input type="number" class="form-control" id="confidence" name="confidence" min="0" max="1" step="0.01" value="{{ triple.confidence }}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                        <a href="{{ url_for('admin.disease_detail', disease_id=triple.disease_id) }}" class="btn btn-soft-secondary">取消</a>
+                        <button type="submit" class="btn btn-brand">
+                            <i class="fas fa-save me-1"></i>保存修改
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

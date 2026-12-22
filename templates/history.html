@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>评估历史记录 - 小麦病害知识质量评估系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/theme.css') }}" rel="stylesheet">
+    <style>
+        .text-preview {
+            max-width: 520px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .toolbar-filter {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar-filter .form-control,
+        .toolbar-filter .form-select {
+            padding: 5px 10px;
+            font-size: 0.83rem;
+            height: 32px;
+        }
+
+        .pagination-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 10px 16px;
+            border-top: 1px solid var(--border-hairline);
+            background: var(--surface-subtle);
+            border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+        }
+
+        .pagination-bar .pagination {
+            margin: 0;
+            gap: 4px;
+        }
+
+        .pagination-bar .page-link {
+            padding: 4px 10px;
+            font-size: 0.82rem;
+        }
+    </style>
+</head>
+<body>
+    {% set active_nav = 'history' %}
+    {% include '_navbar.html' %}
+
+    <div class="page-shell-narrow">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title"><i class="fas fa-clock-rotate-left"></i>评估历史记录</h1>
+                <p class="page-subtitle">回顾历次知识质量评估结果与详细诊断报告</p>
+            </div>
+            <a href="{{ url_for('main.index') }}" class="btn btn-soft-secondary btn-sm">
+                <i class="fas fa-arrow-left me-1"></i>返回工作台
+            </a>
+        </div>
+
+        {% if evaluations %}
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-list-ul"></i>评估记录列表</h3>
+                    <div class="toolbar-filter">
+                        <input type="text" id="historySearch" class="form-control" style="width: 220px;" placeholder="筛选本页关键词...">
+                        <select id="historyLevelFilter" class="form-select" style="width: 120px;">
+                            <option value="all">全部等级</option>
+                            <option value="high">良好 (≥70%)</option>
+                            <option value="medium">中等 (40-70%)</option>
+                            <option value="low">较差 (&lt;40%)</option>
+                        </select>
+                        <span class="text-muted small">第 {{ page }} / {{ total_pages or 1 }} 页</span>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-scroll-frame">
+                        <table class="table table-clean">
+                            <thead>
+                                <tr>
+                                    <th style="width: 76px;">ID</th>
+                                    <th>知识内容 / 三元组</th>
+                                    <th style="width: 110px; text-align: center;">综合评分</th>
+                                    <th style="width: 96px; text-align: center;">置信度</th>
+                                    <th style="width: 168px;">评估时间</th>
+                                    <th style="width: 108px; text-align: center;">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTableBody">
+                                {% for eval in evaluations %}
+                                {% set score = eval.total_score if eval.total_score else eval.overall_quality %}
+                                {% set level = 'high' if score >= 0.7 else ('medium' if score >= 0.4 else 'low') %}
+                                {% set display_text = eval.input_text if eval.input_text else (eval.triple.head_entity ~ ' · ' ~ eval.triple.relation ~ ' · ' ~ eval.triple.tail_entity if eval.triple else '无文本') %}
+                                <tr data-level="{{ level }}" data-text="{{ display_text|lower }}">
+                                    <td class="text-muted fw-semibold">#{{ eval.id }}</td>
+                                    <td>
+                                        <div class="text-preview" title="{{ display_text }}">
+                                            {{ display_text }}
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="score-pill score-{{ level }}">{{ (score * 100)|round(0)|int }}%</span>
+                                    </td>
+                                    <td class="text-center text-secondary">
+                                        {% if eval.confidence %}
+                                            {{ (eval.confidence * 100)|round(0)|int }}%
+                                        {% else %}
+                                            <span class="text-muted">—</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-secondary small text-nowrap">{{ eval.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                                    <td class="text-center text-nowrap">
+                                        <a href="{{ url_for('main.history_detail', evaluation_id=eval.id) }}" class="btn btn-soft-info btn-sm">
+                                            <i class="fas fa-eye me-1"></i>详情
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {% if total_pages > 1 %}
+                    <div class="pagination-bar">
+                        <span class="text-muted small">当前第 {{ page }} 页，共 {{ total_pages }} 页</span>
+                        <nav aria-label="页面导航">
+                            <ul class="pagination">
+                                {% if page > 1 %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ url_for('main.history', page=page-1) }}" aria-label="上一页">&laquo;</a>
+                                </li>
+                                {% endif %}
+
+                                {% for p in range(1, total_pages + 1) %}
+                                    {% if p == 1 or p == total_pages or (p >= page - 2 and p <= page + 2) %}
+                                    <li class="page-item {% if p == page %}active{% endif %}">
+                                        <a class="page-link" href="{{ url_for('main.history', page=p) }}">{{ p }}</a>
+                                    </li>
+                                    {% elif p == page - 3 or p == page + 3 %}
+                                    <li class="page-item disabled"><span class="page-link">…</span></li>
+                                    {% endif %}
+                                {% endfor %}
+
+                                {% if page < total_pages %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ url_for('main.history', page=page+1) }}" aria-label="下一页">&raquo;</a>
+                                </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        {% else %}
+            <div class="card">
+                <div class="empty-state">
+                    <div class="empty-state-icon"><i class="fas fa-inbox"></i></div>
+                    <h5 class="fw-bold mb-2" style="color: var(--text-primary);">暂无评估记录</h5>
+                    <p class="mb-3">前往工作台录入或上传小麦病害知识即可生成评估报告</p>
+                    <a href="{{ url_for('main.index') }}" class="btn btn-brand">
+                        <i class="fas fa-play me-1"></i>开始评估
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <script>
+        (function() {
+            const searchEl = document.getElementById('historySearch');
+            const levelEl = document.getElementById('historyLevelFilter');
+            if (!searchEl || !levelEl) return;
+            function applyFilter() {
+                const kw = searchEl.value.trim().toLowerCase();
+                const lv = levelEl.value;
+                document.querySelectorAll('#historyTableBody tr').forEach(tr => {
+                    const matchText = !kw || (tr.dataset.text || '').includes(kw);
+                    const matchLevel = lv === 'all' || tr.dataset.level === lv;
+                    tr.style.display = (matchText && matchLevel) ? '' : 'none';
+                });
+            }
+            searchEl.addEventListener('input', applyFilter);
+            levelEl.addEventListener('change', applyFilter);
+        })();
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

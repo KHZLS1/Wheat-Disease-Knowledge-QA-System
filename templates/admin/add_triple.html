@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>添加三元组 - 数据管理</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/theme.css') }}" rel="stylesheet">
+</head>
+<body>
+    {% set active_nav = 'admin' %}
+    {% include '_navbar.html' %}
+
+    <div class="page-shell-narrow" style="max-width: 780px;">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title"><i class="fas fa-plus-circle"></i>添加知识三元组</h1>
+                <p class="page-subtitle">向知识库中录入新的小麦病害三元组记录</p>
+            </div>
+            <a href="{{ url_for('admin.admin_index') }}" class="btn btn-soft-secondary">
+                <i class="fas fa-arrow-left me-1"></i>返回列表
+            </a>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{% if category == 'warning' %}warning{% elif category in ('error', 'danger') %}danger{% else %}info{% endif %} alert-dismissible fade show mb-4" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-pen-to-square"></i>三元组信息</h3>
+            </div>
+            <div class="card-body">
+                <form action="{{ url_for('admin.add_triple') }}" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="disease_name" class="form-label">病害名称</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-leaf"></i></span>
+                                <input type="text" class="form-control" id="disease_name" name="disease_name"
+                                       value="{{ form_data.disease_name if form_data else '' }}"
+                                       placeholder="例如：小麦白粉病" required>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="head_entity" class="form-label">头实体</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-seedling"></i></span>
+                                <input type="text" class="form-control" id="head_entity" name="head_entity"
+                                       value="{{ form_data.head_entity if form_data else '' }}"
+                                       placeholder="例如：小麦白粉病" required>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="relation" class="form-label">关系类型</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-link"></i></span>
+                                <input type="text" class="form-control" id="relation" name="relation"
+                                       value="{{ form_data.relation if form_data else '' }}"
+                                       placeholder="例如：症状" required>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="source" class="form-label">数据来源</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-database"></i></span>
+                                <input type="text" class="form-control" id="source" name="source"
+                                       value="{{ form_data.source if form_data else 'admin' }}"
+                                       placeholder="例如：本地数据库">
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <label for="tail_entity" class="form-label">尾实体内容</label>
+                            <textarea class="form-control" id="tail_entity" name="tail_entity" rows="3"
+                                      placeholder="例如：叶片出现白色粉状霉层" required>{{ form_data.tail_entity if form_data else '' }}</textarea>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="confidence" class="form-label">置信度（0 ~ 1）</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-percent"></i></span>
+                                <input type="number" class="form-control" id="confidence" name="confidence" min="0" max="1" step="0.01"
+                                       value="{{ form_data.confidence if form_data else 0.0 }}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                        <a href="{{ url_for('admin.admin_index') }}" class="btn btn-soft-secondary">取消</a>
+                        <button type="submit" class="btn btn-brand">
+                            <i class="fas fa-save me-1"></i>保存三元组
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

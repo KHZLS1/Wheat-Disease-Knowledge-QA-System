@@ -1,0 +1,60 @@
+{
+  "pesticides": [
+    {
+      "name": "百草枯",
+      "active_ingredient": "paraquat",
+      "status": "禁用",
+      "ban_date": "2020-09-01",
+      "reason": "高毒性，对人体和环境危害大"
+    },
+    {
+      "name": "甲胺磷",
+      "active_ingredient": "methamidophos",
+      "status": "禁用",
+      "ban_date": "2008-01-01",
+      "reason": "高毒性，残留期长"
+    },
+    {
+      "name": "对硫磷",
+      "active_ingredient": "parathion",
+      "status": "禁用",
+      "ban_date": "2008-01-01",
+      "reason": "高毒性，对人体和环境危害大"
+    },
+    {
+      "name": "甲基对硫磷",
+      "active_ingredient": "methyl parathion",
+      "status": "禁用",
+      "ban_date": "2008-01-01",
+      "reason": "高毒性，残留期长"
+    },
+    {
+      "name": "久效磷",
+      "active_ingredient": "monocrotophos",
+      "status": "禁用",
+      "ban_date": "2008-01-01",
+      "reason": "高毒性，对人体和环境危害大"
+    },
+    {
+      "name": "磷胺",
+      "active_ingredient": "phosphamidon",
+      "status": "禁用",
+      "ban_date": "2008-01-01",
+      "reason": "高毒性，残留期长"
+    },
+    {
+      "name": "氧化乐果",
+      "active_ingredient": "omethoate",
+      "status": "限用",
+      "restriction": "禁止在蔬菜、果树、茶叶、中草药材上使用",
+      "reason": "高毒性，残留期长"
+    },
+    {
+      "name": "毒死蜱",
+      "active_ingredient": "chlorpyrifos",
+      "status": "限用",
+      "restriction": "禁止在蔬菜上使用",
+      "reason": "残留期长"
+    }
+  ]
+}

@@ -1,0 +1,502 @@
+<!-- 全局 AI 大模型配置弹窗 -->
+<div class="modal fade" id="aiConfigModal" tabindex="-1" aria-labelledby="aiConfigModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="aiConfigModalLabel">
+                    <i class="fas fa-robot"></i> AI 大模型接口配置
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 p-3 mb-3 rounded-3"
+                     style="background: var(--surface-subtle); border: 1px solid var(--border-hairline);">
+                    <div>
+                        <div class="fw-bold small" style="color: var(--text-primary);">
+                            当前评估引擎状态：<span id="aiConfigStatusBadge" class="badge bg-secondary ms-1">检测中...</span>
+                        </div>
+                        <div class="text-muted" style="font-size: 0.78rem;">
+                            开启并配置有效接口后，三元组评估与防治建议将优先调用大模型，异常时自动回退本地 SFLT 评估。
+                        </div>
+                    </div>
+                    <div class="form-check form-switch m-0">
+                        <input class="form-check-input" type="checkbox" id="aiEnabledSwitch" style="width: 2.5em; height: 1.3em; cursor: pointer;">
+                        <label class="form-check-label fw-semibold small ms-1" for="aiEnabledSwitch">启用在线大模型</label>
+                    </div>
+                </div>
+
+                {% if session.get('user_role') != 'admin' %}
+                <div class="alert alert-warning py-2 px-3 small mb-3">
+                    <i class="fas fa-lock me-1"></i>当前为普通用户视角，仅管理员可修改并保存全局 AI 接口配置。
+                </div>
+                {% endif %}
+
+                <!-- 常见厂商快捷选择 -->
+                <div class="mb-3">
+                    <label class="form-label d-flex justify-content-between align-items-center">
+                        <span>选择大模型厂商（或手动自定义）</span>
+                        <small class="text-muted fw-normal">均采用 OpenAI 兼容协议</small>
+                    </label>
+                    <div class="ai-provider-grid" id="aiProviderGrid"></div>
+                    <div class="text-muted mt-1" id="aiProviderHint" style="font-size: 0.78rem;"></div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label for="aiBaseUrl" class="form-label">API 接口地址（Base URL / Endpoint）</label>
+                        <input type="text" class="form-control" id="aiBaseUrl" placeholder="例如：https://api.deepseek.com/v1/chat/completions">
+                        <div class="form-text" style="font-size: 0.76rem;">支持只填写到 <code>/v1</code> 或完整 <code>/chat/completions</code> 路径，系统会自动规范化。</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="aiModelInput" class="form-label">模型名称（Model）</label>
+                        <input type="text" class="form-control" id="aiModelInput" list="aiModelPresets" placeholder="选择或手动输入模型 ID">
+                        <datalist id="aiModelPresets"></datalist>
+                        <div class="d-flex flex-wrap gap-1 mt-2" id="aiModelChips"></div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="aiApiKey" class="form-label d-flex justify-content-between">
+                            <span>API Key</span>
+                            <span class="text-muted fw-normal" id="aiKeySavedHint" style="font-size: 0.76rem;"></span>
+                        </label>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="aiApiKey" placeholder="输入新的 API Key（留空保持已存密钥）" autocomplete="off">
+                            <button class="btn btn-soft-secondary" type="button" onclick="toggleAiKeyVisibility(this)" aria-label="切换密钥可见性">
+                                <i class="far fa-eye"></i>
+                            </button>
+                        </div>
+                        <div class="form-check mt-1" id="aiClearKeyWrap" style="display: none;">
+                            <input class="form-check-input" type="checkbox" id="aiClearKey">
+                            <label class="form-check-label text-muted" for="aiClearKey" style="font-size: 0.76rem;">清除已保存的 API Key</label>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="aiTemperature" class="form-label">Temperature（0 ~ 2）</label>
+                        <input type="number" class="form-control" id="aiTemperature" min="0" max="2" step="0.1" value="0.3">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="aiMaxTokens" class="form-label">最大输出 Token</label>
+                        <input type="number" class="form-control" id="aiMaxTokens" min="128" max="8192" step="64" value="1000">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="aiTimeout" class="form-label">超时时间（秒）</label>
+                        <input type="number" class="form-control" id="aiTimeout" min="5" max="120" step="1" value="20">
+                    </div>
+                </div>
+
+                <div id="aiConfigFeedback" class="alert mt-3 mb-0 py-2 px-3 small" style="display: none;"></div>
+            </div>
+            <div class="modal-footer justify-content-between">
+                <div>
+                    {% if session.get('user_role') == 'admin' %}
+                    <button type="button" class="btn btn-outline-brand btn-sm" id="aiTestBtn" onclick="testAiConnection()">
+                        <i class="fas fa-plug me-1"></i>测试连接
+                    </button>
+                    {% endif %}
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-soft-secondary btn-sm" data-bs-dismiss="modal">关闭</button>
+                    {% if session.get('user_role') == 'admin' %}
+                    <button type="button" class="btn btn-brand btn-sm" id="aiSaveBtn" onclick="saveAiConfig()">
+                        <i class="fas fa-save me-1"></i>保存并生效
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 修改密码弹窗 -->
+<div class="modal fade" id="changePwdModal" tabindex="-1" aria-labelledby="changePwdModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="changePwdModalLabel"><i class="fas fa-key"></i> 修改登录密码</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label for="oldPasswordInput" class="form-label">当前密码</label>
+                    <input type="password" class="form-control" id="oldPasswordInput" placeholder="请输入当前密码">
+                </div>
+                <div class="mb-3">
+                    <label for="newPasswordInput" class="form-label">新密码（不少于 6 位）</label>
+                    <input type="password" class="form-control" id="newPasswordInput" placeholder="请输入新密码">
+                </div>
+                <div class="mb-2">
+                    <label for="confirmNewPasswordInput" class="form-label">确认新密码</label>
+                    <input type="password" class="form-control" id="confirmNewPasswordInput" placeholder="请再次输入新密码">
+                </div>
+                <div id="changePwdFeedback" class="alert mt-3 mb-0 py-2 px-3 small" style="display: none;"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-soft-secondary btn-sm" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-brand btn-sm" onclick="submitChangePassword()">
+                    <i class="fas fa-check me-1"></i>确认修改
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .ai-provider-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 8px;
+    }
+
+    .ai-provider-card {
+        border: 1px solid var(--border-hairline);
+        border-radius: 10px;
+        padding: 9px 10px;
+        background: var(--surface-subtle);
+        cursor: pointer;
+        transition: all 0.16s ease;
+        text-align: left;
+    }
+
+    .ai-provider-card:hover {
+        border-color: var(--brand-primary);
+        background: var(--brand-primary-soft);
+    }
+
+    .ai-provider-card.active {
+        border-color: var(--brand-primary);
+        background: var(--brand-primary-soft);
+        box-shadow: 0 0 0 2px rgba(30, 86, 49, 0.15);
+    }
+
+    .ai-provider-name {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        line-height: 1.25;
+        margin-bottom: 4px;
+    }
+
+    .ai-provider-badge {
+        display: inline-block;
+        font-size: 0.67rem;
+        padding: 1px 6px;
+        border-radius: 999px;
+        background: #fff;
+        border: 1px solid var(--border-hairline);
+        color: var(--text-secondary);
+    }
+
+    .ai-provider-card.active .ai-provider-badge {
+        background: var(--brand-primary);
+        border-color: var(--brand-primary);
+        color: #fff;
+    }
+
+    .ai-model-chip {
+        font-size: 0.74rem;
+        padding: 2px 9px;
+        border-radius: 999px;
+        border: 1px solid var(--border-strong);
+        background: var(--surface-subtle);
+        color: var(--text-secondary);
+        cursor: pointer;
+    }
+
+    .ai-model-chip:hover {
+        border-color: var(--brand-primary);
+        color: var(--brand-primary);
+        background: var(--brand-primary-soft);
+    }
+
+    .ai-status-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        display: inline-block;
+        background: #94a3b8;
+    }
+
+    .ai-status-dot.online {
+        background: #1b7a46;
+        box-shadow: 0 0 0 3px rgba(27, 122, 70, 0.18);
+    }
+
+    @media (max-width: 768px) {
+        .ai-provider-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+</style>
+
+<script>
+(function() {
+    const CSRF_TOKEN = {{ csrf_token() | tojson }};
+    const IS_ADMIN = {{ (session.get('user_role') == 'admin') | tojson }};
+    let aiProviders = [];
+    let selectedProviderId = 'deepseek';
+    let savedProviderId = 'deepseek';
+    let savedHasKey = false;
+    let savedMaskedKey = '';
+
+    function showFeedback(elId, type, msg) {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        el.className = 'alert alert-' + type + ' mt-3 mb-0 py-2 px-3 small';
+        el.textContent = msg;
+        el.style.display = 'block';
+    }
+
+    function updateNavbarAiIndicator(ready, providerName, model) {
+        const dot = document.getElementById('navAiDot');
+        const btn = document.getElementById('navAiBtn');
+        if (dot) {
+            dot.classList.toggle('online', Boolean(ready));
+        }
+        if (btn) {
+            btn.title = ready ? ('在线大模型已就绪：' + (providerName || '') + ' / ' + (model || '')) : '当前为本地 SFLT 评估模式，点击配置大模型 API';
+        }
+        const badge = document.getElementById('aiConfigStatusBadge');
+        if (badge) {
+            if (ready) {
+                badge.className = 'badge bg-success ms-1';
+                badge.textContent = '在线 LLM 已就绪 (' + (model || '') + ')';
+            } else {
+                badge.className = 'badge bg-secondary ms-1';
+                badge.textContent = '本地 SFLT 模式';
+            }
+        }
+    }
+
+    function renderProviders(activeId) {
+        const grid = document.getElementById('aiProviderGrid');
+        if (!grid) return;
+        grid.innerHTML = '';
+        aiProviders.forEach(p => {
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.className = 'ai-provider-card' + (p.id === activeId ? ' active' : '');
+            card.disabled = !IS_ADMIN;
+            const nameDiv = document.createElement('div');
+            nameDiv.className = 'ai-provider-name';
+            nameDiv.textContent = p.name;
+            const badgeSpan = document.createElement('span');
+            badgeSpan.className = 'ai-provider-badge';
+            badgeSpan.textContent = p.badge;
+            card.appendChild(nameDiv);
+            card.appendChild(badgeSpan);
+            card.addEventListener('click', () => selectProvider(p.id, true));
+            grid.appendChild(card);
+        });
+    }
+
+    function selectProvider(providerId, overwriteFields) {
+        selectedProviderId = providerId;
+        renderProviders(providerId);
+        const preset = aiProviders.find(p => p.id === providerId);
+        if (!preset) return;
+
+        const hint = document.getElementById('aiProviderHint');
+        if (hint) hint.textContent = preset.doc_hint || '';
+
+        const datalist = document.getElementById('aiModelPresets');
+        const chips = document.getElementById('aiModelChips');
+        if (datalist) datalist.innerHTML = '';
+        if (chips) chips.innerHTML = '';
+
+        (preset.models || []).forEach(m => {
+            if (datalist) {
+                const opt = document.createElement('option');
+                opt.value = m;
+                datalist.appendChild(opt);
+            }
+            if (chips) {
+                const chip = document.createElement('button');
+                chip.type = 'button';
+                chip.className = 'ai-model-chip';
+                chip.textContent = m;
+                chip.disabled = !IS_ADMIN;
+                chip.addEventListener('click', () => {
+                    document.getElementById('aiModelInput').value = m;
+                });
+                chips.appendChild(chip);
+            }
+        });
+
+        if (overwriteFields) {
+            if (preset.id !== 'custom') {
+                document.getElementById('aiBaseUrl').value = preset.base_url || '';
+                document.getElementById('aiModelInput').value = preset.default_model || '';
+            }
+        }
+
+        const savedHint = document.getElementById('aiKeySavedHint');
+        const clearWrap = document.getElementById('aiClearKeyWrap');
+        if (savedHint && clearWrap) {
+            if (providerId === savedProviderId && savedHasKey) {
+                savedHint.textContent = '已保存：' + savedMaskedKey;
+                clearWrap.style.display = IS_ADMIN ? 'block' : 'none';
+            } else if (!preset.requires_key) {
+                savedHint.textContent = '该接口可不填密钥';
+                clearWrap.style.display = 'none';
+            } else {
+                savedHint.textContent = providerId !== savedProviderId ? '切换厂商后请填写对应 API Key' : '未配置密钥';
+                clearWrap.style.display = 'none';
+            }
+        }
+    }
+
+    function applyConfigToForm(cfg) {
+        aiProviders = cfg.providers || [];
+        savedProviderId = cfg.provider || 'deepseek';
+        savedHasKey = Boolean(cfg.has_api_key);
+        savedMaskedKey = cfg.masked_api_key || '';
+        document.getElementById('aiEnabledSwitch').checked = Boolean(cfg.enabled);
+        selectProvider(savedProviderId, false);
+        document.getElementById('aiBaseUrl').value = cfg.base_url || '';
+        document.getElementById('aiModelInput').value = cfg.model || '';
+        document.getElementById('aiApiKey').value = '';
+        document.getElementById('aiTemperature').value = cfg.temperature ?? 0.3;
+        document.getElementById('aiMaxTokens').value = cfg.max_tokens ?? 1000;
+        document.getElementById('aiTimeout').value = cfg.timeout ?? 20;
+        document.getElementById('aiClearKey').checked = false;
+
+        if (!IS_ADMIN) {
+            ['aiEnabledSwitch', 'aiBaseUrl', 'aiModelInput', 'aiApiKey', 'aiTemperature', 'aiMaxTokens', 'aiTimeout', 'aiClearKey'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.disabled = true;
+            });
+        }
+
+        const preset = aiProviders.find(p => p.id === cfg.provider);
+        updateNavbarAiIndicator(cfg.ready, preset ? preset.name : cfg.provider, cfg.model);
+    }
+
+    function fetchAiConfig() {
+        fetch('/api/llm-config')
+            .then(r => r.ok ? r.json() : null)
+            .then(data => {
+                if (data && data.success && data.config) {
+                    applyConfigToForm(data.config);
+                }
+            })
+            .catch(() => {});
+    }
+
+    function collectPayload() {
+        return {
+            csrf_token: CSRF_TOKEN,
+            provider: selectedProviderId,
+            enabled: document.getElementById('aiEnabledSwitch').checked,
+            base_url: document.getElementById('aiBaseUrl').value.trim(),
+            model: document.getElementById('aiModelInput').value.trim(),
+            api_key: document.getElementById('aiApiKey').value.trim(),
+            clear_api_key: document.getElementById('aiClearKey').checked,
+            temperature: parseFloat(document.getElementById('aiTemperature').value || '0.3'),
+            max_tokens: parseInt(document.getElementById('aiMaxTokens').value || '1000', 10),
+            timeout: parseInt(document.getElementById('aiTimeout').value || '20', 10),
+        };
+    }
+
+    window.toggleAiKeyVisibility = function(btn) {
+        const input = document.getElementById('aiApiKey');
+        const icon = btn.querySelector('i');
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.className = 'far fa-eye-slash';
+        } else {
+            input.type = 'password';
+            icon.className = 'far fa-eye';
+        }
+    };
+
+    window.saveAiConfig = function() {
+        const btn = document.getElementById('aiSaveBtn');
+        btn.disabled = true;
+        fetch('/api/llm-config', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': CSRF_TOKEN },
+            body: JSON.stringify(collectPayload()),
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                applyConfigToForm(data.config);
+                showFeedback('aiConfigFeedback', 'success', data.message || '配置已保存');
+            } else {
+                showFeedback('aiConfigFeedback', 'danger', data.error || '保存失败');
+            }
+        })
+        .catch(err => showFeedback('aiConfigFeedback', 'danger', '保存请求失败：' + err.message))
+        .finally(() => { btn.disabled = false; });
+    };
+
+    window.testAiConnection = function() {
+        const btn = document.getElementById('aiTestBtn');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>测试中...';
+        showFeedback('aiConfigFeedback', 'info', '正在向目标模型接口发送连通性测试请求...');
+        fetch('/api/llm-config/test', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': CSRF_TOKEN },
+            body: JSON.stringify(collectPayload()),
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                showFeedback('aiConfigFeedback', 'success', '连接成功（耗时 ' + data.latency_ms + 'ms，模型：' + data.model + '，返回：' + data.reply + '）');
+            } else {
+                showFeedback('aiConfigFeedback', 'danger', '连接失败：' + (data.error || '未知错误'));
+            }
+        })
+        .catch(err => showFeedback('aiConfigFeedback', 'danger', '测试异常：' + err.message))
+        .finally(() => {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-plug me-1"></i>测试连接';
+        });
+    };
+
+    window.submitChangePassword = function() {
+        const oldPassword = document.getElementById('oldPasswordInput').value;
+        const newPassword = document.getElementById('newPasswordInput').value;
+        const confirmPassword = document.getElementById('confirmNewPasswordInput').value;
+        fetch('/api/change-password', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': CSRF_TOKEN },
+            body: JSON.stringify({
+                csrf_token: CSRF_TOKEN,
+                old_password: oldPassword,
+                new_password: newPassword,
+                confirm_password: confirmPassword
+            })
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                showFeedback('changePwdFeedback', 'success', data.message || '密码修改成功');
+                document.getElementById('oldPasswordInput').value = '';
+                document.getElementById('newPasswordInput').value = '';
+                document.getElementById('confirmNewPasswordInput').value = '';
+            } else {
+                showFeedback('changePwdFeedback', 'danger', data.error || '修改失败');
+            }
+        })
+        .catch(err => showFeedback('changePwdFeedback', 'danger', '请求失败：' + err.message));
+    };
+
+    document.addEventListener('DOMContentLoaded', function() {
+        fetchAiConfig();
+        const modalEl = document.getElementById('aiConfigModal');
+        if (modalEl) {
+            modalEl.addEventListener('show.bs.modal', function() {
+                const fb = document.getElementById('aiConfigFeedback');
+                if (fb) fb.style.display = 'none';
+                fetchAiConfig();
+            });
+        }
+    });
+})();
+</script>

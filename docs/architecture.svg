@@ -1,0 +1,387 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 748" width="1200" height="748" role="img" aria-label="小麦病害知识质量评估系统总体架构图">
+  <defs>
+    <!-- 顶部品牌渐变条 -->
+    <linearGradient id="brandBar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#163D24" />
+      <stop offset="48%" stop-color="#1E5631" />
+      <stop offset="78%" stop-color="#1D6F7A" />
+      <stop offset="100%" stop-color="#C88A1E" />
+    </linearGradient>
+
+    <!-- 四层左侧徽标渐变 -->
+    <linearGradient id="tier1Grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1E5631" />
+      <stop offset="100%" stop-color="#164225" />
+    </linearGradient>
+    <linearGradient id="tier2Grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1D6F7A" />
+      <stop offset="100%" stop-color="#15535C" />
+    </linearGradient>
+    <linearGradient id="tier3Grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#C88A1E" />
+      <stop offset="100%" stop-color="#A66E12" />
+    </linearGradient>
+    <linearGradient id="tier4Grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#334155" />
+      <stop offset="100%" stop-color="#1E293B" />
+    </linearGradient>
+
+    <!-- 细微卡片投影 -->
+    <filter id="cardShadow" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#14291C" flood-opacity="0.06" />
+    </filter>
+    <filter id="softShadow" x="-2%" y="-4%" width="104%" height="110%">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#14291C" flood-opacity="0.05" />
+    </filter>
+
+    <!-- 箭头标记（水平向右定义，配合 orient="auto" 自动精准垂直朝下居中） -->
+    <marker id="arrowDown" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#7B8E80" />
+    </marker>
+
+    <!-- 顶部圆角裁切 -->
+    <clipPath id="canvasClip">
+      <rect x="0" y="0" width="1200" height="748" rx="18" />
+    </clipPath>
+
+    <style>
+      text { font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif; }
+      .header-title { font-size: 20px; font-weight: 700; fill: #18231C; }
+      .header-sub { font-size: 11px; font-weight: 600; fill: #64748B; letter-spacing: 0.9px; }
+      .top-pill-txt { font-size: 11px; font-weight: 600; fill: #1E5631; }
+      .tier-num { font-size: 11px; font-weight: 700; fill: rgba(255,255,255,0.72); letter-spacing: 1px; }
+      .tier-cn { font-size: 14px; font-weight: 700; fill: #FFFFFF; }
+      .tier-en { font-size: 9.5px; font-weight: 600; fill: rgba(255,255,255,0.76); letter-spacing: 0.6px; }
+      .card-title { font-size: 13.5px; font-weight: 700; fill: #18231C; }
+      .card-line { font-size: 11.2px; font-weight: 400; fill: #526258; }
+      .card-em { font-size: 11px; font-weight: 600; fill: #1E5631; }
+      .chip-txt-g { font-size: 10px; font-weight: 700; fill: #1E5631; }
+      .chip-txt-t { font-size: 10px; font-weight: 700; fill: #1D6F7A; }
+      .chip-txt-a { font-size: 10px; font-weight: 700; fill: #9A640E; }
+      .chip-txt-s { font-size: 10px; font-weight: 700; fill: #334155; }
+      .flow-txt { font-size: 10.5px; font-weight: 600; fill: #536358; }
+      .footer-txt { font-size: 11px; font-weight: 500; fill: #64748B; }
+    </style>
+  </defs>
+
+  <!-- 整体背景画布 -->
+  <g clip-path="url(#canvasClip)">
+    <rect x="0" y="0" width="1200" height="748" fill="#FAFBF8" />
+    <!-- 极淡农科背景点阵 -->
+    <rect x="0" y="0" width="1200" height="5" fill="url(#brandBar)" />
+  </g>
+  <rect x="0.5" y="0.5" width="1199" height="747" rx="18" fill="none" stroke="#DCE5DD" stroke-width="1" />
+
+  <!-- 顶部标题栏 -->
+  <g transform="translate(28, 22)">
+    <rect x="0" y="2" width="38" height="38" rx="10" fill="url(#tier1Grad)" />
+    <!-- 简洁麦穗/菱形农科图标 -->
+    <path d="M19 10 C15 15 15 21 19 26 C23 21 23 15 19 10 Z" fill="#F7DF9C" />
+    <path d="M19 26 L19 32 M13 18 C15 21 17 22 19 22 M25 18 C23 21 21 22 19 22" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" fill="none" />
+
+    <text x="50" y="21" class="header-title">小麦病害知识质量评估系统 · 总体技术架构</text>
+    <text x="50" y="38" class="header-sub">WHEAT DISEASE KNOWLEDGE QUALITY PLATFORM · SFLT × AHP × MULTI-LLM ARCHITECTURE</text>
+
+    <!-- 右侧技术标签组 -->
+    <g transform="translate(766, 8)">
+      <rect x="0" y="0" width="82" height="24" rx="12" fill="#EAF3EC" stroke="#CBE0D1" />
+      <text x="41" y="15.5" text-anchor="middle" class="top-pill-txt">Flask 3.x</text>
+
+      <rect x="90" y="0" width="96" height="24" rx="12" fill="#E8F4F6" stroke="#C5E1E5" />
+      <text x="138" y="15.5" text-anchor="middle" style="font-size:11px;font-weight:600;fill:#1D6F7A;">SFLT × AHP</text>
+
+      <rect x="194" y="0" width="102" height="24" rx="12" fill="#FDF5E6" stroke="#F0DFB8" />
+      <text x="245" y="15.5" text-anchor="middle" style="font-size:11px;font-weight:600;fill:#9A640E;">10+ LLM 接入</text>
+
+      <rect x="304" y="0" width="74" height="24" rx="12" fill="#F1F5F9" stroke="#CBD5E1" />
+      <text x="341" y="15.5" text-anchor="middle" style="font-size:11px;font-weight:600;fill:#334155;">Pytest 18✓</text>
+    </g>
+  </g>
+  <line x1="28" y1="74" x2="1172" y2="74" stroke="#E4EBE4" stroke-width="1" />
+
+  <!-- ===================================================================== -->
+  <!-- LAYER 1: 前端交互层 (y=88..204, h=116)                                  -->
+  <!-- ===================================================================== -->
+  <g transform="translate(28, 88)">
+    <rect x="0" y="0" width="1144" height="116" rx="14" fill="#F2F8F3" stroke="#CDE2D3" stroke-width="1.2" filter="url(#softShadow)" />
+
+    <!-- 左侧层级标识 -->
+    <rect x="10" y="10" width="132" height="96" rx="10" fill="url(#tier1Grad)" />
+    <text x="24" y="34" class="tier-num">LAYER 01</text>
+    <text x="24" y="57" class="tier-cn">前端交互层</text>
+    <text x="24" y="75" class="tier-en">PRESENTATION UI</text>
+    <text x="24" y="92" style="font-size:9.5px;fill:#F7DF9C;font-weight:600;">Bootstrap 5 · ECharts</text>
+
+    <!-- 卡片 1-1 -->
+    <g transform="translate(154, 12)">
+      <rect x="0" y="0" width="234" height="92" rx="10" fill="#FFFFFF" stroke="#D5E6D9" filter="url(#cardShadow)" />
+      <path d="M 10 0 H 224 Q 234 0 234 4 H 0 Q 0 0 10 0 Z" fill="#1E5631" />
+      <text x="14" y="27" class="card-title">实时数据工作台</text>
+      <rect x="156" y="13" width="66" height="18" rx="9" fill="#EAF3EC" />
+      <text x="189" y="25.5" text-anchor="middle" class="chip-txt-g">100% 单屏</text>
+      <text x="14" y="49" class="card-line">· 活跃期 / 近 7 日趋势动态切换</text>
+      <text x="14" y="66" class="card-line">· SFLT 均值雷达与质量等级饼图</text>
+      <text x="14" y="83" class="card-line">· 多源评估入口与病害知识目录</text>
+    </g>
+
+    <!-- 卡片 1-2 -->
+    <g transform="translate(400, 12)">
+      <rect x="0" y="0" width="234" height="92" rx="10" fill="#FFFFFF" stroke="#D5E6D9" filter="url(#cardShadow)" />
+      <path d="M 10 0 H 224 Q 234 0 234 4 H 0 Q 0 0 10 0 Z" fill="#1E5631" />
+      <text x="14" y="27" class="card-title">增强版知识图谱</text>
+      <rect x="154" y="13" width="68" height="18" rx="9" fill="#EAF3EC" />
+      <text x="188" y="25.5" text-anchor="middle" class="chip-txt-g">双视图布局</text>
+      <text x="14" y="49" class="card-line">· 力导向 / 环形交互式图谱切换</text>
+      <text x="14" y="66" class="card-line">· 实体类型着色与最短路径分析</text>
+      <text x="14" y="83" class="card-line">· 节点详情面板与关联实体推荐</text>
+    </g>
+
+    <!-- 卡片 1-3 -->
+    <g transform="translate(646, 12)">
+      <rect x="0" y="0" width="234" height="92" rx="10" fill="#FFFFFF" stroke="#D5E6D9" filter="url(#cardShadow)" />
+      <path d="M 10 0 H 224 Q 234 0 234 4 H 0 Q 0 0 10 0 Z" fill="#C88A1E" />
+      <text x="14" y="27" class="card-title">可视化 AI 配置中心</text>
+      <rect x="166" y="13" width="56" height="18" rx="9" fill="#FDF5E6" />
+      <text x="194" y="25.5" text-anchor="middle" class="chip-txt-a">实时生效</text>
+      <text x="14" y="49" class="card-line">· 10 类主流大模型厂商一键预设</text>
+      <text x="14" y="66" class="card-line">· 支持自定义端点与一键测试连接</text>
+      <text x="14" y="83" class="card-line">· 密钥脱敏展示与在线密码修改</text>
+    </g>
+
+    <!-- 卡片 1-4 -->
+    <g transform="translate(892, 12)">
+      <rect x="0" y="0" width="240" height="92" rx="10" fill="#FFFFFF" stroke="#D5E6D9" filter="url(#cardShadow)" />
+      <path d="M 10 0 H 230 Q 240 0 240 4 H 0 Q 0 0 10 0 Z" fill="#1E5631" />
+      <text x="14" y="27" class="card-title">评估历史与数据治理</text>
+      <rect x="174" y="13" width="54" height="18" rx="9" fill="#EAF3EC" />
+      <text x="201" y="25.5" text-anchor="middle" class="chip-txt-g">可追溯</text>
+      <text x="14" y="49" class="card-line">· 历史评分、置信度与等级筛选</text>
+      <text x="14" y="66" class="card-line">· 管理员病害 / 三元组 CRUD 后台</text>
+      <text x="14" y="83" class="card-line">· 评估报告与防治建议结构化展示</text>
+    </g>
+  </g>
+
+  <!-- 层间连接 1 -> 2 -->
+  <g transform="translate(0, 204)">
+    <line x1="350" y1="2" x2="350" y2="28" stroke="#8BA090" stroke-width="1.6" stroke-dasharray="3 3" marker-end="url(#arrowDown)" />
+    <line x1="850" y1="2" x2="850" y2="28" stroke="#8BA090" stroke-width="1.6" stroke-dasharray="3 3" marker-end="url(#arrowDown)" />
+    <rect x="440" y="5" width="320" height="22" rx="11" fill="#FFFFFF" stroke="#D5E0D7" />
+    <text x="600" y="19.5" text-anchor="middle" class="flow-txt">HTTPS · RESTful JSON API &amp; Jinja2 SSR 模板渲染</text>
+  </g>
+
+  <!-- ===================================================================== -->
+  <!-- LAYER 2: 应用路由与安全防护层 (y=236..344, h=108)                        -->
+  <!-- ===================================================================== -->
+  <g transform="translate(28, 236)">
+    <rect x="0" y="0" width="1144" height="108" rx="14" fill="#EFF7F8" stroke="#C5E1E5" stroke-width="1.2" filter="url(#softShadow)" />
+
+    <rect x="10" y="10" width="132" height="88" rx="10" fill="url(#tier2Grad)" />
+    <text x="24" y="33" class="tier-num">LAYER 02</text>
+    <text x="24" y="55" class="tier-cn">应用与安全层</text>
+    <text x="24" y="73" class="tier-en">APP &amp; SECURITY</text>
+    <text x="24" y="88" style="font-size:9.5px;fill:#BAE6FD;font-weight:600;">Blueprints · Guardrails</text>
+
+    <!-- 卡片 2-1 -->
+    <g transform="translate(154, 12)">
+      <rect x="0" y="0" width="318" height="84" rx="10" fill="#FFFFFF" stroke="#CBE3E7" filter="url(#cardShadow)" />
+      <rect x="0" y="0" width="4" height="84" rx="2" fill="#1D6F7A" />
+      <text x="16" y="25" class="card-title">Flask Blueprints 业务服务</text>
+      <rect x="234" y="11" width="72" height="18" rx="9" fill="#E8F4F6" />
+      <text x="270" y="23.5" text-anchor="middle" class="chip-txt-t">4 大蓝图</text>
+      <text x="16" y="47" class="card-line">· auth / main / admin / knowledge_graph_enhanced</text>
+      <text x="16" y="66" class="card-line">· 后台异步初始化服务（冷启动 &lt; 3s）与原生浮点序列化</text>
+    </g>
+
+    <!-- 卡片 2-2 -->
+    <g transform="translate(486, 12)">
+      <rect x="0" y="0" width="318" height="84" rx="10" fill="#FFFFFF" stroke="#CBE3E7" filter="url(#cardShadow)" />
+      <rect x="0" y="0" width="4" height="84" rx="2" fill="#1D6F7A" />
+      <text x="16" y="25" class="card-title">认证鉴权与全链路 CSRF</text>
+      <rect x="240" y="11" width="66" height="18" rx="9" fill="#E8F4F6" />
+      <text x="273" y="23.5" text-anchor="middle" class="chip-txt-t">RBAC 隔离</text>
+      <text x="16" y="47" class="card-line">· Werkzeug 单向密码哈希 · 管理员 / 普通用户权限控制</text>
+      <text x="16" y="66" class="card-line">· HttpOnly / SameSite Cookie · 表单与 JSON 双路 CSRF</text>
+    </g>
+
+    <!-- 卡片 2-3 -->
+    <g transform="translate(818, 12)">
+      <rect x="0" y="0" width="314" height="84" rx="10" fill="#FFFFFF" stroke="#CBE3E7" filter="url(#cardShadow)" />
+      <rect x="0" y="0" width="4" height="84" rx="2" fill="#1D6F7A" />
+      <text x="16" y="25" class="card-title">采集防线与渲染安全</text>
+      <rect x="236" y="11" width="66" height="18" rx="9" fill="#E8F4F6" />
+      <text x="269" y="23.5" text-anchor="middle" class="chip-txt-t">SSRF 拦截</text>
+      <text x="16" y="47" class="card-line">· 爬虫 DNS 全 IP 及重定向公网校验，阻断私网与元数据</text>
+      <text x="16" y="66" class="card-line">· 16MB 白名单安全上传 · MarkupSafe &amp; DOM XSS 转义</text>
+    </g>
+  </g>
+
+  <!-- 层间连接 2 -> 3 -->
+  <g transform="translate(0, 344)">
+    <line x1="350" y1="2" x2="350" y2="28" stroke="#8BA090" stroke-width="1.6" stroke-dasharray="3 3" marker-end="url(#arrowDown)" />
+    <line x1="850" y1="2" x2="850" y2="28" stroke="#8BA090" stroke-width="1.6" stroke-dasharray="3 3" marker-end="url(#arrowDown)" />
+    <rect x="425" y="5" width="350" height="22" rx="11" fill="#FFFFFF" stroke="#D5E0D7" />
+    <text x="600" y="19.5" text-anchor="middle" class="flow-txt">知识解析、规范化查重、多维指标评分与大模型调度管道</text>
+  </g>
+
+  <!-- ===================================================================== -->
+  <!-- LAYER 3: 核心评估与智能推理引擎 (y=376..522, h=146)                      -->
+  <!-- ===================================================================== -->
+  <g transform="translate(28, 376)">
+    <rect x="0" y="0" width="1144" height="146" rx="14" fill="#FDF9F0" stroke="#EFE0BA" stroke-width="1.2" filter="url(#softShadow)" />
+
+    <rect x="10" y="10" width="132" height="126" rx="10" fill="url(#tier3Grad)" />
+    <text x="24" y="36" class="tier-num">LAYER 03</text>
+    <text x="24" y="60" class="tier-cn">核心评估引擎</text>
+    <text x="24" y="78" class="tier-en">EVALUATION CORE</text>
+    <text x="24" y="102" style="font-size:9.5px;fill:#FEF3C7;font-weight:600;">SFLT · AHP · ML · LLM</text>
+    <text x="24" y="118" style="font-size:9.5px;fill:rgba(255,255,255,0.82);">在线优先 / 离线回退</text>
+
+    <!-- 卡片 3-1: SFLT -->
+    <g transform="translate(154, 12)">
+      <rect x="0" y="0" width="234" height="122" rx="10" fill="#FFFFFF" stroke="#EFE0BA" filter="url(#cardShadow)" />
+      <text x="14" y="25" class="card-title">SFLT 四维量化引擎</text>
+      <!-- 四维权重微芯片 -->
+      <rect x="14" y="34" width="46" height="18" rx="5" fill="#FDF5E6" stroke="#F0DFB8" />
+      <text x="37" y="46.5" text-anchor="middle" class="chip-txt-a">FA 35%</text>
+      <rect x="65" y="34" width="46" height="18" rx="5" fill="#EAF3EC" stroke="#CBE0D1" />
+      <text x="88" y="46.5" text-anchor="middle" class="chip-txt-g">LC 25%</text>
+      <rect x="116" y="34" width="46" height="18" rx="5" fill="#E8F4F6" stroke="#C5E1E5" />
+      <text x="139" y="46.5" text-anchor="middle" class="chip-txt-t">SP 20%</text>
+      <rect x="167" y="34" width="46" height="18" rx="5" fill="#F1F5F9" stroke="#CBD5E1" />
+      <text x="190" y="46.5" text-anchor="middle" class="chip-txt-s">T 20%</text>
+
+      <text x="14" y="71" class="card-line">· 12 项细粒度子指标自动打分</text>
+      <text x="14" y="89" class="card-line">· 药剂用量 ±10% / 浓度 ±5% 核验</text>
+      <text x="14" y="107" class="card-line">· 中文流畅度与禁限用农药冲突检测</text>
+    </g>
+
+    <!-- 卡片 3-2: AHP & Fusion -->
+    <g transform="translate(400, 12)">
+      <rect x="0" y="0" width="234" height="122" rx="10" fill="#FFFFFF" stroke="#EFE0BA" filter="url(#cardShadow)" />
+      <text x="14" y="25" class="card-title">AHP 权重与融合模型</text>
+      <rect x="14" y="34" width="66" height="18" rx="5" fill="#EAF3EC" stroke="#CBE0D1" />
+      <text x="47" y="46.5" text-anchor="middle" class="chip-txt-g">CR=0.0224</text>
+      <rect x="86" y="34" width="84" height="18" rx="5" fill="#FDF5E6" stroke="#F0DFB8" />
+      <text x="128" y="46.5" text-anchor="middle" class="chip-txt-a">RandomForest</text>
+
+      <text x="14" y="71" class="card-line">· Saaty 1–9 标度判断矩阵自洽校验</text>
+      <text x="14" y="89" class="card-line">· LLM / 规则 (0.7) + ML (0.3) 融合</text>
+      <text x="14" y="107" class="card-line">· 多次采样方差置信度与区间校准</text>
+    </g>
+
+    <!-- 卡片 3-3: Multi-LLM -->
+    <g transform="translate(646, 12)">
+      <rect x="0" y="0" width="234" height="122" rx="10" fill="#FFFFFF" stroke="#EFE0BA" filter="url(#cardShadow)" />
+      <text x="14" y="25" class="card-title">多厂商 LLM 协同路由</text>
+      <rect x="14" y="34" width="76" height="18" rx="5" fill="#E8F4F6" stroke="#C5E1E5" />
+      <text x="52" y="46.5" text-anchor="middle" class="chip-txt-t">OpenAI 协议</text>
+      <rect x="96" y="34" width="68" height="18" rx="5" fill="#EAF3EC" stroke="#CBE0D1" />
+      <text x="130" y="46.5" text-anchor="middle" class="chip-txt-g">异常回退</text>
+
+      <text x="14" y="71" class="card-line">· DeepSeek / 通义 / 智谱 / Kimi</text>
+      <text x="14" y="89" class="card-line">· 豆包 / OpenAI / Gemini / Ollama</text>
+      <text x="14" y="107" class="card-line">· KG 上下文 CoT 推理与防治建议</text>
+    </g>
+
+    <!-- 卡片 3-4: Ingestion & Extraction -->
+    <g transform="translate(892, 12)">
+      <rect x="0" y="0" width="240" height="122" rx="10" fill="#FFFFFF" stroke="#EFE0BA" filter="url(#cardShadow)" />
+      <text x="14" y="25" class="card-title">多源采集与三元组抽取</text>
+      <rect x="14" y="34" width="66" height="18" rx="5" fill="#F1F5F9" stroke="#CBD5E1" />
+      <text x="47" y="46.5" text-anchor="middle" class="chip-txt-s">多格式解析</text>
+      <rect x="86" y="34" width="64" height="18" rx="5" fill="#EAF3EC" stroke="#CBE0D1" />
+      <text x="118" y="46.5" text-anchor="middle" class="chip-txt-g">自动去重</text>
+
+      <text x="14" y="71" class="card-line">· CSV / Excel / TXT / JSON 批量导入</text>
+      <text x="14" y="89" class="card-line">· Tesseract 图片 OCR 与文本抽取</text>
+      <text x="14" y="107" class="card-line">· 网页 / PDF / Word 规则 + LLM 抽取</text>
+    </g>
+  </g>
+
+  <!-- 层间连接 3 -> 4 -->
+  <g transform="translate(0, 522)">
+    <line x1="350" y1="2" x2="350" y2="28" stroke="#8BA090" stroke-width="1.6" stroke-dasharray="3 3" marker-end="url(#arrowDown)" />
+    <line x1="850" y1="2" x2="850" y2="28" stroke="#8BA090" stroke-width="1.6" stroke-dasharray="3 3" marker-end="url(#arrowDown)" />
+    <rect x="435" y="5" width="330" height="22" rx="11" fill="#FFFFFF" stroke="#D5E0D7" />
+    <text x="600" y="19.5" text-anchor="middle" class="flow-txt">SQLAlchemy ORM · 领域权威核验 · 模型与配置持久化</text>
+  </g>
+
+  <!-- ===================================================================== -->
+  <!-- LAYER 4: 知识底座与持久化存储层 (y=554..670, h=116)                      -->
+  <!-- ===================================================================== -->
+  <g transform="translate(28, 554)">
+    <rect x="0" y="0" width="1144" height="116" rx="14" fill="#F4F6F9" stroke="#D5DCE4" stroke-width="1.2" filter="url(#softShadow)" />
+
+    <rect x="10" y="10" width="132" height="96" rx="10" fill="url(#tier4Grad)" />
+    <text x="24" y="34" class="tier-num">LAYER 04</text>
+    <text x="24" y="57" class="tier-cn">知识与存储层</text>
+    <text x="24" y="75" class="tier-en">DATA &amp; STORAGE</text>
+    <text x="24" y="92" style="font-size:9.5px;fill:#CBD5E1;font-weight:600;">SQLite · Neo4j · JSON</text>
+
+    <!-- 卡片 4-1 -->
+    <g transform="translate(154, 12)">
+      <rect x="0" y="0" width="234" height="92" rx="10" fill="#FFFFFF" stroke="#DCE3EC" filter="url(#cardShadow)" />
+      <path d="M 10 0 H 224 Q 234 0 234 4 H 0 Q 0 0 10 0 Z" fill="#334155" />
+      <text x="14" y="27" class="card-title">关系型业务数据库</text>
+      <rect x="162" y="13" width="60" height="18" rx="9" fill="#F1F5F9" />
+      <text x="192" y="25.5" text-anchor="middle" class="chip-txt-s">默认内置</text>
+      <text x="14" y="49" class="card-line">· SQLite 开箱即用 / 可选 MySQL</text>
+      <text x="14" y="66" class="card-line">· Disease / Triple / Evaluation</text>
+      <text x="14" y="83" class="card-line">· User / Source / SystemStats</text>
+    </g>
+
+    <!-- 卡片 4-2 -->
+    <g transform="translate(400, 12)">
+      <rect x="0" y="0" width="234" height="92" rx="10" fill="#FFFFFF" stroke="#DCE3EC" filter="url(#cardShadow)" />
+      <path d="M 10 0 H 224 Q 234 0 234 4 H 0 Q 0 0 10 0 Z" fill="#334155" />
+      <text x="14" y="27" class="card-title">Neo4j 图数据库</text>
+      <rect x="150" y="13" width="72" height="18" rx="9" fill="#F1F5F9" />
+      <text x="186" y="25.5" text-anchor="middle" class="chip-txt-s">可选双引擎</text>
+      <text x="14" y="49" class="card-line">· Bolt 协议 1.5s 短超时异步探测</text>
+      <text x="14" y="66" class="card-line">· 三元组双向同步与上下文查询</text>
+      <text x="14" y="83" class="card-line">· 未部署时自动降级 SQLite 图谱</text>
+    </g>
+
+    <!-- 卡片 4-3 -->
+    <g transform="translate(646, 12)">
+      <rect x="0" y="0" width="234" height="92" rx="10" fill="#FFFFFF" stroke="#DCE3EC" filter="url(#cardShadow)" />
+      <path d="M 10 0 H 224 Q 234 0 234 4 H 0 Q 0 0 10 0 Z" fill="#1E5631" />
+      <text x="14" y="27" class="card-title">本地权威知识库</text>
+      <rect x="152" y="13" width="70" height="18" rx="9" fill="#EAF3EC" />
+      <text x="187" y="25.5" text-anchor="middle" class="chip-txt-g">data/*.json</text>
+      <text x="14" y="49" class="card-line">· 32 种小麦病害及推荐药剂库</text>
+      <text x="14" y="66" class="card-line">· 72 项农业植保标准术语规范表</text>
+      <text x="14" y="83" class="card-line">· 国家禁限用农药与矛盾模式库</text>
+    </g>
+
+    <!-- 卡片 4-4 -->
+    <g transform="translate(892, 12)">
+      <rect x="0" y="0" width="240" height="92" rx="10" fill="#FFFFFF" stroke="#DCE3EC" filter="url(#cardShadow)" />
+      <path d="M 10 0 H 230 Q 240 0 240 4 H 0 Q 0 0 10 0 Z" fill="#C88A1E" />
+      <text x="14" y="27" class="card-title">运行配置与模型资产</text>
+      <rect x="172" y="13" width="56" height="18" rx="9" fill="#FDF5E6" />
+      <text x="200" y="25.5" text-anchor="middle" class="chip-txt-a">密钥隔离</text>
+      <text x="14" y="49" class="card-line">· instance/llm_config.json（忽略入库）</text>
+      <text x="14" y="66" class="card-line">· evaluation_model.joblib 融合模型</text>
+      <text x="14" y="83" class="card-line">· SmartCache 评估结果智能缓存</text>
+    </g>
+  </g>
+
+  <!-- 底部状态图例栏 -->
+  <g transform="translate(28, 694)">
+    <rect x="0" y="0" width="1144" height="36" rx="10" fill="#F1F5F2" stroke="#E2EAE3" />
+    <circle cx="22" cy="18" r="5" fill="#1E5631" />
+    <text x="34" y="22" class="footer-txt">农科视觉展示与交互</text>
+
+    <circle cx="176" cy="18" r="5" fill="#1D6F7A" />
+    <text x="188" y="22" class="footer-txt">RBAC / CSRF / SSRF 安全治理</text>
+
+    <circle cx="384" cy="18" r="5" fill="#C88A1E" />
+    <text x="396" y="22" class="footer-txt">SFLT × AHP × 多厂商 LLM 协同推理</text>
+
+    <circle cx="628" cy="18" r="5" fill="#334155" />
+    <text x="640" y="22" class="footer-txt">零配置 SQLite + 可选 Neo4j 双模底座</text>
+
+    <text x="1126" y="22" text-anchor="end" style="font-size:11px;font-weight:700;fill:#1E5631;">无在线 Key 亦可 100% 离线运行</text>
+  </g>
+</svg>

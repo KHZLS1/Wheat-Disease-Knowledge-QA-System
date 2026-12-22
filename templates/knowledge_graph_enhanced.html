@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小麦病害知识图谱 - 增强版</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/theme.css') }}" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.2/dist/echarts.min.js"></script>
+    <style>
+        .kg-kpi-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .kg-workspace {
+            display: grid;
+            grid-template-columns: 248px 1fr 276px;
+            gap: 12px;
+            height: calc(100vh - 224px);
+            min-height: 490px;
+            max-height: 760px;
+            align-items: stretch;
+        }
+
+        .kg-rail,
+        .kg-inspector {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-height: 0;
+            overflow-y: auto;
+        }
+
+        .graph-container {
+            background: var(--surface-card);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-lg);
+            padding: 10px;
+            position: relative;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            min-height: 0;
+        }
+
+        #knowledgeGraph {
+            width: 100%;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .control-panel,
+        .relation-legend,
+        .entity-info {
+            background: var(--surface-card);
+            border: 1px solid var(--border-hairline);
+            border-radius: 13px;
+            padding: 12px 14px;
+            box-shadow: var(--shadow-xs);
+            margin-bottom: 0;
+        }
+
+        .control-panel h5,
+        .entity-info h5,
+        .relation-legend h6 {
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .control-panel h5 i,
+        .entity-info h5 i,
+        .relation-legend h6 i {
+            color: var(--brand-primary);
+        }
+
+        .search-box {
+            position: relative;
+            margin-bottom: 8px;
+        }
+
+        .search-box .form-control {
+            padding: 7px 11px;
+            font-size: 0.84rem;
+        }
+
+        .btn-custom {
+            background: var(--brand-primary);
+            color: #fff;
+            border: 1px solid var(--brand-primary);
+            border-radius: var(--radius-sm);
+            padding: 7px 10px;
+            font-weight: 600;
+            font-size: 0.82rem;
+        }
+
+        .btn-custom:hover {
+            background: var(--brand-primary-hover);
+            color: #fff;
+        }
+
+        .btn-outline-custom {
+            background: #fff;
+            color: var(--text-primary);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-sm);
+            padding: 6px 10px;
+            font-weight: 600;
+            font-size: 0.81rem;
+        }
+
+        .btn-outline-custom:hover {
+            background: var(--brand-primary-soft);
+            border-color: var(--brand-primary);
+            color: var(--brand-primary);
+        }
+
+        .btn-pair {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        #typeLegend {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px 8px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0;
+            font-size: 0.79rem;
+            color: var(--text-secondary);
+        }
+
+        .legend-color {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 7px;
+            flex-shrink: 0;
+        }
+
+        .entity-info {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+        }
+
+        #recommendationPanel {
+            flex: 0 1 42%;
+        }
+
+        .entity-card {
+            background: var(--surface-subtle);
+            border-radius: 9px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            border-left: 3px solid var(--brand-primary);
+            font-size: 0.84rem;
+        }
+
+        .entity-card h6 {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .loading-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.88);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: var(--radius-lg);
+            z-index: 20;
+        }
+
+        .spinner-custom {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border-hairline);
+            border-top: 3px solid var(--brand-primary);
+            border-radius: 50%;
+            animation: spin 0.9s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .autocomplete-suggestions {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: #fff;
+            border: 1px solid var(--border-strong);
+            border-radius: 10px;
+            box-shadow: var(--shadow-md);
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+            margin-top: 4px;
+        }
+
+        .autocomplete-suggestions.active {
+            display: block;
+        }
+
+        .autocomplete-item {
+            padding: 8px 12px;
+            cursor: pointer;
+            border-bottom: 1px solid var(--border-hairline);
+            font-size: 0.84rem;
+        }
+
+        .autocomplete-item:hover {
+            background: var(--brand-primary-soft);
+        }
+
+        .autocomplete-item .entity-type {
+            font-size: 0.75rem;
+            color: var(--brand-primary);
+            margin-left: 6px;
+        }
+
+        .view-switcher {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .view-switcher .btn {
+            padding: 6px 8px;
+            font-size: 0.8rem;
+        }
+
+        .view-switcher .btn.active {
+            background: var(--brand-primary);
+            color: #fff;
+            border-color: var(--brand-primary);
+        }
+
+        .path-result {
+            background: var(--surface-subtle);
+            border: 1px solid var(--border-hairline);
+            border-radius: 10px;
+            padding: 14px;
+            margin-top: 14px;
+        }
+
+        .path-node {
+            display: inline-block;
+            padding: 4px 12px;
+            background: var(--brand-primary);
+            color: #fff;
+            border-radius: 999px;
+            margin: 4px;
+            font-size: 0.84rem;
+            font-weight: 600;
+        }
+
+        .path-relation {
+            display: inline-block;
+            padding: 4px 10px;
+            background: var(--brand-accent-soft);
+            color: var(--brand-accent-hover);
+            border-radius: 8px;
+            margin: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .recommendation-item {
+            padding: 8px 10px;
+            border: 1px solid var(--border-hairline);
+            border-radius: 9px;
+            margin-bottom: 6px;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            font-size: 0.82rem;
+        }
+
+        .recommendation-item:hover {
+            border-color: var(--brand-primary);
+            background: var(--brand-primary-soft);
+        }
+
+        .export-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .slider-row {
+            margin-bottom: 8px;
+        }
+
+        .slider-row .form-label {
+            font-size: 0.79rem;
+            margin-bottom: 2px;
+        }
+
+        .depth-value {
+            font-weight: 700;
+            color: var(--brand-primary);
+        }
+
+        .form-range::-webkit-slider-thumb {
+            background: var(--brand-primary);
+        }
+
+        .search-results {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .search-result-item {
+            padding: 10px;
+            border-bottom: 1px solid var(--border-hairline);
+            cursor: pointer;
+        }
+
+        .search-result-item:hover {
+            background: var(--surface-hover);
+        }
+
+        @media (max-width: 1200px) {
+            .kg-kpi-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .kg-workspace {
+                grid-template-columns: 1fr;
+                height: auto;
+                max-height: none;
+            }
+            #knowledgeGraph {
+                height: 520px;
+            }
+        }
+    </style>
+</head>
+<body>
+    {% set active_nav = 'kg' %}
+    {% include '_navbar.html' %}
+
+    <div class="page-shell">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title"><i class="fas fa-sitemap"></i>小麦病害知识图谱</h1>
+                <p class="page-subtitle">多视图交互布局 · 智能模糊检索 · 最短路径分析 · 关联推荐</p>
+            </div>
+            <div class="d-flex gap-2">
+                <button class="btn btn-brand btn-sm" onclick="showPathModal()">
+                    <i class="fas fa-route me-1"></i>路径分析
+                </button>
+                <a href="{{ url_for('main.index') }}" class="btn btn-soft-secondary btn-sm">
+                    <i class="fas fa-arrow-left me-1"></i>返回工作台
+                </a>
+            </div>
+        </div>
+
+        <div class="kg-kpi-row">
+            <div class="kpi-card">
+                <span class="kpi-icon tone-green"><i class="fas fa-circle-dot"></i></span>
+                <div>
+                    <div class="kpi-value" id="nodeCount">0</div>
+                    <div class="kpi-label">实体节点</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-icon tone-teal"><i class="fas fa-share-nodes"></i></span>
+                <div>
+                    <div class="kpi-value" id="edgeCount">0</div>
+                    <div class="kpi-label">关系边</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-icon tone-amber"><i class="fas fa-tags"></i></span>
+                <div>
+                    <div class="kpi-value" id="relationTypeCount">0</div>
+                    <div class="kpi-label">关系类型</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-icon tone-slate"><i class="fas fa-shield-alt"></i></span>
+                <div>
+                    <div class="kpi-value" id="avgConfidence">0</div>
+                    <div class="kpi-label">平均置信度</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="kg-workspace">
+            <aside class="kg-rail thin-scroll">
+                <div class="control-panel">
+                    <h5><i class="fas fa-search"></i>智能搜索</h5>
+                    <div class="search-box">
+                        <input type="text" class="form-control" id="entitySearch" placeholder="输入实体名称..." autocomplete="off">
+                        <div class="autocomplete-suggestions" id="autocompleteSuggestions"></div>
+                    </div>
+                    <div class="view-switcher">
+                        <button class="btn btn-outline-custom active" onclick="switchView('force')">
+                            <i class="fas fa-globe me-1"></i>力导向
+                        </button>
+                        <button class="btn btn-outline-custom" onclick="switchView('circular')">
+                            <i class="fas fa-circle me-1"></i>环形
+                        </button>
+                    </div>
+                    <button class="btn btn-custom w-100 mb-2" onclick="searchAndFocus()">
+                        <i class="fas fa-search me-1"></i>搜索并聚焦
+                    </button>
+                    <div class="btn-pair">
+                        <button class="btn btn-outline-custom" onclick="showPathModal()">
+                            <i class="fas fa-route me-1"></i>路径分析
+                        </button>
+                        <button class="btn btn-outline-custom" onclick="resetView()">
+                            <i class="fas fa-compress-arrows-alt me-1"></i>重置视图
+                        </button>
+                    </div>
+                </div>
+
+                <div class="control-panel">
+                    <h5><i class="fas fa-sliders"></i>视图控制</h5>
+                    <div class="slider-row">
+                        <label class="form-label">布局深度：<span class="depth-value" id="depthValue">2</span> 度</label>
+                        <input type="range" class="form-range" id="depthSlider" min="1" max="3" value="2" onchange="updateDepth(this.value)">
+                    </div>
+                    <div class="slider-row mb-1">
+                        <label class="form-label">节点缩放</label>
+                        <input type="range" class="form-range" id="nodeSizeSlider" min="20" max="80" value="40" onchange="updateNodeSize(this.value)">
+                    </div>
+                    <div class="export-buttons">
+                        <button class="btn btn-sm btn-outline-custom" onclick="exportAsPNG()">
+                            <i class="fas fa-image me-1"></i>PNG
+                        </button>
+                        <button class="btn btn-sm btn-outline-custom" onclick="exportAsJSON()">
+                            <i class="fas fa-file-code me-1"></i>JSON
+                        </button>
+                    </div>
+                </div>
+
+                <div class="relation-legend" id="relationLegend">
+                    <h6><i class="fas fa-palette"></i>实体类型图例</h6>
+                    <div id="typeLegend"></div>
+                </div>
+            </aside>
+
+            <main class="graph-container">
+                <div class="loading-overlay" id="loadingOverlay">
+                    <div class="spinner-custom"></div>
+                </div>
+                <div id="knowledgeGraph"></div>
+            </main>
+
+            <aside class="kg-inspector thin-scroll">
+                <div class="entity-info thin-scroll">
+                    <h5><i class="fas fa-info-circle"></i>实体详情</h5>
+                    <div id="entityDetails">
+                        <p class="text-muted text-center small my-4">点击图谱中的节点查看详情</p>
+                    </div>
+                </div>
+
+                <div class="entity-info thin-scroll" id="recommendationPanel" style="display: none;">
+                    <h5><i class="fas fa-lightbulb"></i>相关推荐</h5>
+                    <div id="recommendations"></div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <div class="modal fade" id="pathModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-route"></i> 路径分析</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row mb-3">
+                        <div class="col-md-5">
+                            <label class="form-label">起点实体</label>
+                            <input type="text" class="form-control" id="pathStart" placeholder="输入起点实体名称">
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label">终点实体</label>
+                            <input type="text" class="form-control" id="pathEnd" placeholder="输入终点实体名称">
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button class="btn btn-custom w-100" onclick="findPath()">
+                                <i class="fas fa-search"></i> 查找
+                            </button>
+                        </div>
+                    </div>
+                    <div id="pathResult" class="path-result" style="display: none;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="subgraphModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-project-diagram"></i> 子图提取</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row mb-3">
+                        <div class="col-md-8">
+                            <label class="form-label">中心实体</label>
+                            <input type="text" class="form-control" id="subgraphCenter" placeholder="输入中心实体名称">
+                        </div>
+                        <div class="col-md-4 d-flex align-items-end">
+                            <button class="btn btn-custom w-100" onclick="extractSubgraph()">
+                                <i class="fas fa-search"></i> 提取子图
+                            </button>
+                        </div>
+                    </div>
+                    <div class="search-results" id="subgraphResults"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let graphChart = null;
+        let graphData = { nodes: [], edges: [] };
+        let currentView = 'force';
+        let currentDepth = 2;
+        let nodeSizeMultiplier = 1;
+        const ENTITY_COLORS = {
+            'disease': '#e74c3c',
+            'pesticide': '#3498db',
+            'method': '#2ecc71',
+            'environment': '#f39c12',
+            'crop': '#9b59b6',
+            'part': '#1abc9c',
+            'symptom': '#e67e22',
+            'other': '#95a5a6'
+        };
+
+        function initGraph() {
+            graphChart = echarts.init(document.getElementById('knowledgeGraph'));
+            loadGraphData();
+
+            graphChart.on('click', function(params) {
+                if (params.dataType === 'node') {
+                    showEntityDetails(params.data);
+                    loadRecommendations(params.data.name);
+                }
+            });
+        }
+
+        function loadGraphData() {
+            showLoading(true);
+            fetch(`/api/kg/enhanced?page_size=300&depth=${currentDepth}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        graphData = data;
+                        renderGraph(data, currentView);
+                        updateStats(data.stats);
+                        updateTypeLegend(data.entity_types);
+                    } else {
+                        console.error('加载数据失败:', data.error);
+                        alert('加载图谱数据失败');
+                    }
+                    showLoading(false);
+                })
+                .catch(error => {
+                    console.error('加载图谱数据失败:', error);
+                    showLoading(false);
+                    alert('加载图谱数据失败，请检查数据库连接');
+                });
+        }
+
+        function renderGraph(data, layout) {
+            const option = {
+                title: {
+                    text: '小麦病害知识图谱',
+                    subtext: `共 ${data.nodes.length} 个实体，${data.edges.length} 条关系 | 点击节点查看详情`,
+                    left: 'center',
+                    textStyle: { fontSize: 18, fontWeight: 'bold' }
+                },
+                tooltip: {
+                    trigger: 'item',
+                    formatter: function(params) {
+                        if (params.dataType === 'node') {
+                            return `<strong>${params.data.name}</strong><br/>类型: ${params.data.type}<br/>度数: ${params.data.degree}`;
+                        } else {
+                            return `<strong>${params.data.relation}</strong><br/>置信度: ${(params.data.confidence * 100).toFixed(1)}%`;
+                        }
+                    }
+                },
+                legend: {
+                    show: true,
+                    bottom: 10,
+                    data: Object.keys(ENTITY_COLORS).filter(k => k !== 'other')
+                },
+                series: [{
+                    type: 'graph',
+                    layout: layout,
+                    edgeSymbol: ['none', 'arrow'],
+                    edgeSymbolSize: [4, 8],
+                    top: 68,
+                    bottom: 44,
+                    left: 24,
+                    right: 24,
+                    data: data.nodes.map(node => ({
+                        ...node,
+                        symbolSize: Math.min(34, Math.max(12, (node.symbolSize || 26) * 0.55 * nodeSizeMultiplier)),
+                        itemStyle: { color: ENTITY_COLORS[node.type] || ENTITY_COLORS['other'] }
+                    })),
+                    links: data.edges.map(edge => ({
+                        source: edge.source,
+                        target: edge.target,
+                        relation: edge.relation,
+                        confidence: edge.confidence || 0.5,
+                        label: {
+                            show: false,
+                            formatter: edge.relation,
+                            fontSize: 10
+                        },
+                        lineStyle: {
+                            curveness: layout === 'circular' ? 0.35 : 0.16,
+                            width: 1 + (edge.confidence || 0.5) * 2,
+                            color: '#b7c4ba',
+                            opacity: 0.72
+                        }
+                    })),
+                    roam: true,
+                    draggable: true,
+                    emphasis: {
+                        focus: 'adjacency',
+                        edgeLabel: { show: true, formatter: p => p.data.relation || '' },
+                        lineStyle: { width: 3, color: '#1e5631' }
+                    },
+                    label: {
+                        show: true,
+                        position: 'right',
+                        formatter: '{b}',
+                        fontSize: 11,
+                        color: '#2c3a32'
+                    },
+                    labelLayout: {
+                        hideOverlap: true
+                    },
+                    force: layout === 'force' ? {
+                        initLayout: 'circular',
+                        repulsion: 180,
+                        gravity: 0.14,
+                        edgeLength: [55, 110],
+                        layoutAnimation: true
+                    } : undefined,
+                    circular: layout === 'circular' ? {
+                        rotateLabel: true
+                    } : undefined
+                }]
+            };
+
+            graphChart.setOption(option, true);
+        }
+
+        function switchView(view) {
+            currentView = view;
+            document.querySelectorAll('.view-switcher .btn').forEach(btn => btn.classList.remove('active'));
+            event.target.closest('.btn').classList.add('active');
+            if (graphData.nodes.length > 0) {
+                renderGraph(graphData, view);
+            }
+        }
+
+        function updateStats(stats) {
+            if (stats) {
+                document.getElementById('nodeCount').textContent = stats.node_count || 0;
+                document.getElementById('edgeCount').textContent = stats.edge_count || 0;
+                document.getElementById('relationTypeCount').textContent =
+                    stats.relation_types ? stats.relation_types.length : 0;
+                let avgConf = 0;
+                if (stats.relation_types) {
+                    let totalConf = 0, count = 0;
+                    graphData.edges.forEach(e => {
+                        totalConf += (e.confidence || 0.5);
+                        count++;
+                    });
+                    avgConf = count > 0 ? (totalConf / count * 100).toFixed(1) : 0;
+                }
+                document.getElementById('avgConfidence').textContent = avgConf + '%';
+            }
+        }
+
+        function updateTypeLegend(entityTypes) {
+            const legendContainer = document.getElementById('typeLegend');
+            legendContainer.innerHTML = '';
+
+            if (entityTypes) {
+                for (const [type, color] of Object.entries(entityTypes)) {
+                    const typeNames = {
+                        'disease': '病害',
+                        'pesticide': '农药',
+                        'method': '防治方法',
+                        'environment': '环境因素',
+                        'crop': '作物',
+                        'part': '部位',
+                        'symptom': '症状',
+                        'other': '其他'
+                    };
+                    const item = document.createElement('div');
+                    item.className = 'legend-item';
+                    item.innerHTML = `
+                        <div class="legend-color" style="background: ${color}"></div>
+                        <span>${typeNames[type] || type}</span>
+                    `;
+                    legendContainer.appendChild(item);
+                }
+            }
+        }
+
+        function showEntityDetails(nodeData) {
+            const detailsContainer = document.getElementById('entityDetails');
+            fetch(`/api/kg/entity/${encodeURIComponent(nodeData.name)}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const entity = data.entity;
+                        let html = `
+                            <div class="entity-card">
+                                <h6><i class="fas fa-tag"></i> 实体名称</h6>
+                                <p class="mb-0"><strong>${entity.name}</strong></p>
+                            </div>
+                            <div class="entity-card">
+                                <h6><i class="fas fa-info-circle"></i> 实体类型</h6>
+                                <p class="mb-0"><span class="badge" style="background: ${entity.color}">${entity.type}</span></p>
+                            </div>
+                            <div class="entity-card">
+                                <h6><i class="fas fa-chart-line"></i> 统计信息</h6>
+                                <p class="mb-0">度数: ${entity.stats.total_degree}</p>
+                                <p class="mb-0">作为头实体: ${entity.stats.as_head_count} 次</p>
+                                <p class="mb-0">作为尾实体: ${entity.stats.as_tail_count} 次</p>
+                                <p class="mb-0">置信度: ${(entity.stats.confidence * 100).toFixed(1)}%</p>
+                            </div>
+                        `;
+
+                        if (entity.relations && entity.relations.length > 0) {
+                            html += '<div class="entity-card"><h6><i class="fas fa-link"></i> 关系列表</h6>';
+                            entity.relations.slice(0, 10).forEach(rel => {
+                                const arrow = rel.direction === 'outgoing' ? '→' : '←';
+                                html += `
+                                    <p class="mb-1" style="font-size: 0.9em;">
+                                        <span class="badge bg-primary">${rel.relation}</span>
+                                        ${arrow} ${rel.target}
+                                        <small class="text-muted">(${rel.confidence})</small>
+                                    </p>
+                                `;
+                            });
+                            html += '</div>';
+                        }
+
+                        detailsContainer.innerHTML = html;
+                    }
+                })
+                .catch(error => {
+                    console.error('获取实体详情失败:', error);
+                });
+        }
+
+        function loadRecommendations(entityName) {
+            const panel = document.getElementById('recommendationPanel');
+            const container = document.getElementById('recommendations');
+            panel.style.display = 'block';
+
+            fetch(`/api/kg/recommend/${encodeURIComponent(entityName)}?limit=5`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success && data.recommendations) {
+                        let html = '';
+                        data.recommendations.forEach(rec => {
+                            html += `
+                                <div class="recommendation-item" onclick="focusOnEntity('${rec.name}')">
+                                    <strong>${rec.name}</strong>
+                                    <span class="badge" style="background: ${ENTITY_COLORS[rec.type] || '#95a5a6'}; margin-left: 5px;">
+                                        ${rec.type}
+                                    </span>
+                                    <br>
+                                    <small class="text-muted">共同关系: ${rec.relation_count} | 置信度: ${(rec.stats.confidence * 100).toFixed(1)}%</small>
+                                </div>
+                            `;
+                        });
+                        container.innerHTML = html || '<p class="text-muted">暂无推荐</p>';
+                    }
+                })
+                .catch(error => {
+                    console.error('获取推荐失败:', error);
+                    container.innerHTML = '<p class="text-muted">暂无推荐</p>';
+                });
+        }
+
+        let searchTimeout = null;
+        const searchInput = document.getElementById('entitySearch');
+        const suggestionsBox = document.getElementById('autocompleteSuggestions');
+
+        searchInput.addEventListener('input', function() {
+            const keyword = this.value.trim();
+            clearTimeout(searchTimeout);
+
+            if (keyword.length < 2) {
+                suggestionsBox.classList.remove('active');
+                return;
+            }
+
+            searchTimeout = setTimeout(() => {
+                console.log('开始搜索:', keyword);
+                fetch(`/api/kg/search?keyword=${encodeURIComponent(keyword)}&limit=10`)
+                    .then(response => {
+                        console.log('搜索响应状态:', response.status);
+                        return response.json();
+                    })
+                    .then(data => {
+                        console.log('搜索响应数据:', data);
+                        if (data.success && data.entities) {
+                            suggestionsBox.innerHTML = '';
+                            if (data.entities.length > 0) {
+                                data.entities.forEach(entity => {
+                                    const item = document.createElement('div');
+                                    item.className = 'autocomplete-item';
+                                    item.innerHTML = `
+                                        ${entity.name}
+                                        <span class="entity-type">${entity.type}</span>
+                                    `;
+                                    item.onclick = () => {
+                                        searchInput.value = entity.name;
+                                        suggestionsBox.classList.remove('active');
+                                        searchAndFocus();
+                                    };
+                                    suggestionsBox.appendChild(item);
+                                });
+                                suggestionsBox.classList.add('active');
+                            } else {
+                                suggestionsBox.innerHTML = '<div class="autocomplete-item text-muted">未找到匹配结果</div>';
+                                suggestionsBox.classList.add('active');
+                            }
+                        } else {
+                            console.error('搜索API返回错误:', data.error);
+                            suggestionsBox.innerHTML = '<div class="autocomplete-item text-danger">搜索失败</div>';
+                            suggestionsBox.classList.add('active');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('搜索失败:', error);
+                        suggestionsBox.innerHTML = '<div class="autocomplete-item text-danger">网络错误</div>';
+                        suggestionsBox.classList.add('active');
+                    });
+            }, 300);
+        });
+
+        document.addEventListener('click', function(e) {
+            if (!searchInput.contains(e.target) && !suggestionsBox.contains(e.target)) {
+                suggestionsBox.classList.remove('active');
+            }
+        });
+
+        function searchAndFocus() {
+            const keyword = document.getElementById('entitySearch').value.trim();
+            if (!keyword) {
+                alert('请输入搜索关键词');
+                return;
+            }
+
+            // 先在本地数据中查找
+            const node = graphData.nodes.find(n => n.name === keyword);
+            if (node) {
+                graphChart.dispatchAction({
+                    type: 'focusNodeAdjacency',
+                    seriesIndex: 0,
+                    dataIndex: graphData.nodes.indexOf(node)
+                });
+
+                setTimeout(() => {
+                    showEntityDetails(node);
+                    loadRecommendations(node.name);
+                }, 300);
+            } else {
+                // 本地没有找到，调用API搜索
+                fetch(`/api/kg/search?keyword=${encodeURIComponent(keyword)}&limit=1`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success && data.entities && data.entities.length > 0) {
+                            const foundEntity = data.entities[0];
+                            // 尝试提取子图
+                            document.getElementById('subgraphCenter').value = foundEntity.name;
+                            extractSubgraph();
+                        } else {
+                            alert('未找到该实体');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('搜索失败:', error);
+                        alert('搜索失败，请检查网络连接');
+                    });
+            }
+        }
+
+        function focusOnEntity(entityName) {
+            const node = graphData.nodes.find(n => n.name === entityName);
+            if (node) {
+                graphChart.dispatchAction({
+                    type: 'focusNodeAdjacency',
+                    seriesIndex: 0,
+                    dataIndex: graphData.nodes.indexOf(node)
+                });
+                showEntityDetails(node);
+                loadRecommendations(node.name);
+            }
+        }
+
+        function showPathModal() {
+            const modal = new bootstrap.Modal(document.getElementById('pathModal'));
+            modal.show();
+        }
+
+        function findPath() {
+            const start = document.getElementById('pathStart').value.trim();
+            const end = document.getElementById('pathEnd').value.trim();
+
+            if (!start || !end) {
+                alert('请输入起点和终点');
+                return;
+            }
+
+            const resultDiv = document.getElementById('pathResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '<p><i class="fas fa-spinner fa-spin"></i> 正在查找路径...</p>';
+
+            fetch(`/api/kg/path?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}&max_depth=4`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        let html = `<h6>找到路径（长度: ${data.length}）</h6>`;
+                        html += '<div class="mt-2">';
+                        data.path.forEach((node, index) => {
+                            html += `<span class="path-node">${node}</span>`;
+                            if (index < data.path.length - 1) {
+                                html += `<span class="path-relation">${data.path_details[index].relation}</span>`;
+                            }
+                        });
+                        html += '</div>';
+                        resultDiv.innerHTML = html;
+                    } else {
+                        resultDiv.innerHTML = `<p class="text-danger"><i class="fas fa-times-circle"></i> ${data.error}</p>`;
+                    }
+                })
+                .catch(error => {
+                    console.error('路径查询失败:', error);
+                    resultDiv.innerHTML = '<p class="text-danger">路径查询失败</p>';
+                });
+        }
+
+        function extractSubgraph() {
+            const center = document.getElementById('subgraphCenter').value.trim();
+            if (!center) {
+                alert('请输入中心实体');
+                return;
+            }
+
+            const resultsDiv = document.getElementById('subgraphResults');
+            resultsDiv.innerHTML = '<p><i class="fas fa-spinner fa-spin"></i> 正在提取子图...</p>';
+
+            fetch(`/api/kg/subgraph?center=${encodeURIComponent(center)}&depth=2`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        let html = `<p><strong>找到 ${data.nodes.length} 个实体，${data.edges.length} 条关系</strong></p>`;
+                        html += '<div class="mt-2">';
+                        data.nodes.slice(0, 20).forEach(node => {
+                            html += `
+                                <span class="path-node" style="background: ${ENTITY_COLORS[node.type] || '#95a5a6'}; cursor: pointer;" onclick="focusOnEntity('${node.name}')">
+                                    ${node.name}
+                                </span>
+                            `;
+                        });
+                        html += '</div>';
+                        if (data.nodes.length > 20) {
+                            html += `<p class="text-muted mt-2">还有 ${data.nodes.length - 20} 个实体...</p>`;
+                        }
+                        resultsDiv.innerHTML = html;
+
+                        const modal = new bootstrap.Modal(document.getElementById('subgraphModal'));
+                        modal.show();
+                    } else {
+                        resultsDiv.innerHTML = '<p class="text-danger">提取失败</p>';
+                    }
+                })
+                .catch(error => {
+                    console.error('子图提取失败:', error);
+                    resultsDiv.innerHTML = '<p class="text-danger">子图提取失败</p>';
+                });
+        }
+
+        function updateDepth(value) {
+            currentDepth = parseInt(value);
+            document.getElementById('depthValue').textContent = value;
+            loadGraphData();
+        }
+
+        function updateNodeSize(value) {
+            nodeSizeMultiplier = value / 40;
+            if (graphData.nodes.length > 0) {
+                renderGraph(graphData, currentView);
+            }
+        }
+
+        function resetView() {
+            graphChart.dispatchAction({ type: 'restore' });
+            loadGraphData();
+        }
+
+        function exportAsPNG() {
+            const url = graphChart.getDataURL({ type: 'png', pixelRatio: 2, backgroundColor: '#fff' });
+            const link = document.createElement('a');
+            link.download = 'knowledge_graph.png';
+            link.href = url;
+            link.click();
+        }
+
+        function exportAsJSON() {
+            const dataStr = JSON.stringify(graphData, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.download = 'knowledge_graph.json';
+            link.href = url;
+            link.click();
+        }
+
+        function showLoading(show) {
+            const overlay = document.getElementById('loadingOverlay');
+            overlay.style.display = show ? 'flex' : 'none';
+        }
+
+        window.addEventListener('resize', function() {
+            if (graphChart) {
+                graphChart.resize();
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', initGraph);
+    </script>
+</body>
+</html>

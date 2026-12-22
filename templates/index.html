@@ -1,0 +1,1796 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="max-age=3600, public">
+    <title>小麦病害知识质量评估系统</title>
+    <!-- 预加载关键资源 -->
+    <link rel="preload" href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" as="style">
+    <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" as="style">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" crossorigin="anonymous">
+    <link href="{{ url_for('static', filename='css/theme.css') }}" rel="stylesheet">
+    <!-- 延迟加载非关键JS -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.2/dist/echarts.min.js" defer></script>
+    <style>
+        /* 工作台一屏适配（100%缩放完整展示） */
+        .app-navbar {
+            height: 54px;
+            padding: 0 20px;
+        }
+
+        .page-shell {
+            max-width: min(1560px, 96vw);
+            padding: 12px 18px 16px;
+        }
+
+        .workbench-hero {
+            background: linear-gradient(125deg, #163d24 0%, #1e5631 55%, #276840 100%);
+            border-radius: 14px;
+            padding: 14px 22px;
+            color: #fff;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .workbench-hero::after {
+            content: "";
+            position: absolute;
+            right: -60px;
+            top: -60px;
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(200, 138, 30, 0.28) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .workbench-hero-text {
+            position: relative;
+            z-index: 1;
+        }
+
+        .workbench-hero-text h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin: 0 0 3px;
+            letter-spacing: -0.02em;
+        }
+
+        .workbench-hero-text p {
+            margin: 0;
+            font-size: 0.83rem;
+            color: rgba(255, 255, 255, 0.82);
+        }
+
+        .workbench-hero-actions {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .btn-hero-gold {
+            background: var(--brand-accent);
+            border: 1px solid var(--brand-accent);
+            color: #fff;
+            padding: 7px 14px;
+            border-radius: 9px;
+            font-weight: 600;
+            font-size: 0.84rem;
+        }
+
+        .btn-hero-gold:hover {
+            background: var(--brand-accent-hover);
+            border-color: var(--brand-accent-hover);
+            color: #fff;
+            transform: translateY(-1px);
+        }
+
+        .btn-hero-glass {
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #fff;
+            padding: 7px 14px;
+            border-radius: 9px;
+            font-weight: 600;
+            font-size: 0.84rem;
+        }
+
+        .btn-hero-glass:hover {
+            background: rgba(255, 255, 255, 0.22);
+            color: #fff;
+            transform: translateY(-1px);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .stats-grid .kpi-card {
+            padding: 12px 16px;
+            border-radius: 13px;
+            gap: 13px;
+        }
+
+        .stats-grid .kpi-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            font-size: 1.05rem;
+        }
+
+        .stats-grid .kpi-value {
+            font-size: 1.45rem;
+        }
+
+        .stats-grid .kpi-label {
+            font-size: 0.78rem;
+            margin-top: 2px;
+        }
+
+        .main-content-grid {
+            display: grid;
+            grid-template-columns: 224px 1fr 276px;
+            gap: 14px;
+            align-items: stretch;
+        }
+
+        .panel {
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-header {
+            font-size: 0.94rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+            padding-bottom: 9px;
+            border-bottom: 1px solid var(--border-hairline);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .panel-header i {
+            color: var(--brand-primary);
+        }
+
+        .rail-group-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            margin: 10px 0 5px 4px;
+        }
+
+        .rail-group-label:first-of-type {
+            margin-top: 0;
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 8px 11px;
+            border-radius: 9px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+            transition: all 0.16s ease;
+            border: 1px solid transparent;
+            cursor: pointer;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            background: transparent;
+            color: var(--text-secondary);
+            text-decoration: none;
+        }
+
+        .action-btn:hover:not(:disabled) {
+            background: var(--surface-hover);
+            color: var(--brand-primary);
+        }
+
+        .action-btn.is-primary {
+            background: var(--brand-primary);
+            color: #fff;
+            box-shadow: 0 2px 6px rgba(30, 86, 49, 0.16);
+        }
+
+        .action-btn.is-primary:hover {
+            background: var(--brand-primary-hover);
+            color: #fff;
+        }
+
+        .action-btn.is-soft {
+            background: var(--brand-primary-soft);
+            color: var(--brand-primary);
+            border-color: var(--brand-primary-border);
+        }
+
+        .action-btn.is-soft:hover {
+            background: #dcece0;
+        }
+
+        .action-btn.is-sub {
+            padding: 7px 11px 7px 22px;
+            font-size: 0.81rem;
+            font-weight: 500;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border-hairline);
+            color: var(--text-primary);
+        }
+
+        .action-btn.is-sub:hover {
+            border-color: var(--brand-primary);
+            background: var(--brand-primary-soft);
+            color: var(--brand-primary);
+        }
+
+        .action-btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .action-btn i {
+            width: 16px;
+            text-align: center;
+            font-size: 0.88rem;
+            flex-shrink: 0;
+        }
+
+        .sub-functions {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.25s ease-out;
+        }
+
+        .sub-functions.expanded {
+            max-height: 200px;
+            margin-bottom: 4px;
+        }
+
+        .chart-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .chart-surface {
+            background: var(--surface-subtle);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-md);
+            padding: 10px 14px;
+        }
+
+        .chart-surface-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin: 0 0 6px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .chart-surface-title i {
+            color: var(--brand-primary);
+        }
+
+        #trendChart {
+            width: 100%;
+            height: clamp(165px, 23vh, 240px);
+        }
+
+        #qualityRadar, #qualityPie {
+            width: 100%;
+            height: clamp(165px, 21vh, 225px);
+        }
+
+        #knowledgeGraphChart {
+            width: 100%;
+            height: clamp(320px, 44vh, 480px);
+            border-radius: var(--radius-md);
+            background: var(--surface-subtle);
+            border: 1px solid var(--border-hairline);
+            padding: 12px;
+        }
+
+        .right-panel {
+            background: linear-gradient(180deg, #eff5f0 0%, #ffffff 55%);
+            border: 1px solid var(--brand-primary-border);
+            border-radius: var(--radius-lg);
+            padding: 14px 16px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sflt-intro-text {
+            font-size: 0.8rem;
+            line-height: 1.5;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+
+        .sflt-chip-list {
+            display: grid;
+            gap: 7px;
+            margin: 0 0 12px;
+        }
+
+        .sflt-chip {
+            background: #fff;
+            border: 1px solid var(--border-hairline);
+            border-radius: 9px;
+            padding: 8px 11px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .sflt-chip-name {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.25;
+        }
+
+        .sflt-chip-sub {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-top: 1px;
+        }
+
+        .sflt-weight {
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: var(--brand-primary-soft);
+            color: var(--brand-primary);
+            font-variant-numeric: tabular-nums;
+            flex-shrink: 0;
+        }
+
+        .sflt-weight.top {
+            background: var(--brand-accent-soft);
+            color: var(--brand-accent-hover);
+        }
+
+        .info-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            gap: 5px;
+        }
+
+        .info-list li {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.79rem;
+            color: var(--text-secondary);
+            padding: 5px 8px;
+            border-radius: 7px;
+            background: rgba(255, 255, 255, 0.78);
+            line-height: 1.35;
+        }
+
+        .info-list li i {
+            color: var(--brand-primary);
+            font-size: 0.78rem;
+            flex-shrink: 0;
+        }
+
+        .disease-list-item {
+            border: 1px solid var(--border-hairline) !important;
+            border-radius: 12px !important;
+            margin-bottom: 10px;
+            padding: 14px 18px !important;
+            transition: all 0.18s ease;
+        }
+
+        .disease-list-item:hover {
+            border-color: var(--brand-primary) !important;
+            background: var(--brand-primary-soft) !important;
+        }
+
+        @media (max-width: 1200px) {
+            .main-content-grid {
+                grid-template-columns: 224px 1fr;
+            }
+            .right-panel {
+                grid-column: 1 / -1;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .main-content-grid {
+                grid-template-columns: 1fr;
+            }
+            .workbench-hero {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    {% set active_nav = 'home' %}
+    {% include '_navbar.html' %}
+
+    <div class="page-shell">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{% if category in ('danger', 'error') %}danger{% elif category == 'warning' %}warning{% elif category == 'success' %}success{% else %}info{% endif %} alert-dismissible fade show mb-3" role="alert">
+                        <i class="fas fa-info-circle me-2"></i>{{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- 顶部工作台横幅 -->
+        <section class="workbench-hero">
+            <div class="workbench-hero-text">
+                <h1>小麦病害知识质量评估工作台</h1>
+                <p>融合 SFLT 四维指标体系、AHP 权重模型与知识图谱，支持多源数据一键评估与治理</p>
+            </div>
+            <div class="workbench-hero-actions">
+                <button type="button" class="btn btn-hero-gold" data-bs-toggle="modal" data-bs-target="#manualInputModal">
+                    <i class="fas fa-plus-circle me-1"></i>手动评估
+                </button>
+                <button type="button" class="btn btn-hero-glass" data-bs-toggle="modal" data-bs-target="#fileUploadModal">
+                    <i class="fas fa-upload me-1"></i>上传文件
+                </button>
+                <button type="button" class="btn btn-hero-glass" data-bs-toggle="modal" data-bs-target="#crawlModal">
+                    <i class="fas fa-globe me-1"></i>爬虫采集
+                </button>
+            </div>
+        </section>
+
+        <!-- 核心指标 -->
+        <section class="stats-grid">
+            <div class="kpi-card">
+                <span class="kpi-icon tone-green"><i class="fas fa-clipboard-check"></i></span>
+                <div>
+                    <div class="kpi-value">{{ stats.audit_count }}</div>
+                    <div class="kpi-label">累计稽核次数</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-icon tone-amber"><i class="fas fa-database"></i></span>
+                <div>
+                    <div class="kpi-value">{{ stats.total_triples }}</div>
+                    <div class="kpi-label">知识三元组总数</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-icon tone-teal"><i class="fas fa-leaf"></i></span>
+                <div>
+                    <div class="kpi-value">{{ disease_count }}</div>
+                    <div class="kpi-label">收录病害种类</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-icon tone-slate"><i class="fas fa-diagram-project"></i></span>
+                <div>
+                    <div class="kpi-value">{{ stats.total_triples * 3 }}</div>
+                    <div class="kpi-label">知识实体规模</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 主工作区 -->
+        <div class="main-content-grid" id="mainContentGrid">
+            <!-- 左侧功能导航 -->
+            <aside class="panel left-panel">
+                <div class="panel-header">
+                    <i class="fas fa-compass"></i>
+                    <span>功能导航</span>
+                </div>
+
+                <div class="rail-group-label">工作视图</div>
+                <button class="action-btn is-primary" onclick="showHomeView()">
+                    <i class="fas fa-chart-line"></i>
+                    <span>数据概览</span>
+                </button>
+
+                <button class="action-btn is-soft" id="qualityAssessmentBtn" onclick="toggleSubFunctions()">
+                    <i class="fas fa-check-double"></i>
+                    <span style="flex: 1;">知识质量评估</span>
+                    <i class="fas fa-chevron-down" id="qaArrow" style="transition: transform 0.25s;"></i>
+                </button>
+
+                <div class="sub-functions expanded" id="qaSubFunctions">
+                    <button class="action-btn is-sub" data-bs-toggle="modal" data-bs-target="#manualInputModal">
+                        <i class="fas fa-pen-to-square"></i>
+                        <span>手动输入三元组</span>
+                    </button>
+                    <button class="action-btn is-sub" data-bs-toggle="modal" data-bs-target="#fileUploadModal">
+                        <i class="fas fa-file-arrow-up"></i>
+                        <span>文件 / 图片上传</span>
+                    </button>
+                    <button class="action-btn is-sub" data-bs-toggle="modal" data-bs-target="#crawlModal">
+                        <i class="fas fa-spider"></i>
+                        <span>网页 / 文档采集</span>
+                    </button>
+                </div>
+
+                <div class="rail-group-label">知识浏览</div>
+                <button class="action-btn" data-bs-toggle="modal" data-bs-target="#diseaseListModal">
+                    <i class="fas fa-book-medical"></i>
+                    <span>病害知识目录</span>
+                </button>
+
+                <button class="action-btn" id="knowledgeGraphBtn" onclick="showKnowledgeGraph()">
+                    <i class="fas fa-project-diagram"></i>
+                    <span>快速图谱预览</span>
+                </button>
+
+                <a href="{{ url_for('knowledge_graph_enhanced.enhanced_knowledge_graph') }}" class="action-btn">
+                    <i class="fas fa-sitemap"></i>
+                    <span>增强版知识图谱</span>
+                </a>
+
+                <div class="rail-group-label">记录与治理</div>
+                <a href="{{ url_for('main.history') }}" class="action-btn">
+                    <i class="fas fa-clock-rotate-left"></i>
+                    <span>评估历史记录</span>
+                </a>
+
+                {% if session.get('user_role') == 'admin' %}
+                <a href="/admin" class="action-btn" id="adminLink">
+                    <i class="fas fa-sliders"></i>
+                    <span>数据库管理后台</span>
+                </a>
+                {% else %}
+                <button class="action-btn" disabled title="仅管理员可访问">
+                    <i class="fas fa-lock"></i>
+                    <span style="flex: 1;">数据库管理</span>
+                    <span class="badge bg-light text-muted border" style="font-size: 0.7rem;">管理员</span>
+                </button>
+                {% endif %}
+            </aside>
+
+            <!-- 中间主内容区 -->
+            <main class="panel center-panel" id="centerPanel">
+                <div class="panel-header" id="centerPanelHeader">
+                    <i class="fas fa-chart-line" id="centerPanelIcon"></i>
+                    <span id="centerPanelTitle">系统使用趋势与质量分析</span>
+                </div>
+
+                <!-- 首页趋势与质量视图 -->
+                <div class="chart-container" id="homeView">
+                    <div class="chart-surface">
+                        <div class="chart-surface-title justify-content-between">
+                            <span><i class="fas fa-wave-square me-1"></i><span id="trendTitleText">最近活跃期三元组入库与评估趋势</span></span>
+                            <div class="btn-group btn-group-sm" role="group" aria-label="趋势时间窗口">
+                                <button type="button" class="btn btn-brand py-0 px-2" style="font-size: 0.72rem;" id="trendModeActiveBtn" onclick="loadDashboardAnalytics('recent_active')">活跃期</button>
+                                <button type="button" class="btn btn-soft-secondary py-0 px-2" style="font-size: 0.72rem;" id="trendMode7dBtn" onclick="loadDashboardAnalytics('last_7_days')">近7日</button>
+                            </div>
+                        </div>
+                        <div id="trendChart"></div>
+                    </div>
+
+                    <div class="row g-2">
+                        <div class="col-lg-6">
+                            <div class="chart-surface h-100">
+                                <div class="chart-surface-title">
+                                    <i class="fas fa-bullseye"></i>SFLT 四维质量评估雷达
+                                </div>
+                                <div id="qualityRadar"></div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="chart-surface h-100">
+                                <div class="chart-surface-title">
+                                    <i class="fas fa-chart-pie"></i>质量等级分布
+                                </div>
+                                <div id="qualityPie"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 知识图谱内嵌视图 -->
+                <div class="chart-container" id="knowledgeGraphView" style="display: none;">
+                    <div class="row g-3">
+                        <div class="col-4">
+                            <div class="kpi-card py-3">
+                                <span class="kpi-icon tone-green"><i class="fas fa-circle-dot"></i></span>
+                                <div>
+                                    <div class="kpi-value" style="font-size: 1.4rem;" id="kgNodeCount">-</div>
+                                    <div class="kpi-label">实体节点</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="kpi-card py-3">
+                                <span class="kpi-icon tone-teal"><i class="fas fa-share-nodes"></i></span>
+                                <div>
+                                    <div class="kpi-value" style="font-size: 1.4rem;" id="kgEdgeCount">-</div>
+                                    <div class="kpi-label">关系边</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="kpi-card py-3">
+                                <span class="kpi-icon tone-amber"><i class="fas fa-tags"></i></span>
+                                <div>
+                                    <div class="kpi-value" style="font-size: 1.4rem;" id="kgRelationTypeCount">-</div>
+                                    <div class="kpi-label">关系类型</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                        <input type="text" class="form-control flex-grow-1" style="min-width: 200px;" placeholder="输入病害、药剂或症状实体名称进行定位..." id="entitySearchInput">
+                        <button class="btn btn-brand" onclick="searchEntity(document.getElementById('entitySearchInput').value.trim())">
+                            <i class="fas fa-search me-1"></i>定位实体
+                        </button>
+                        <button class="btn btn-outline-brand" onclick="refreshKnowledgeGraph()">
+                            <i class="fas fa-sync-alt me-1"></i>刷新
+                        </button>
+                        <a href="{{ url_for('knowledge_graph_enhanced.enhanced_knowledge_graph') }}" class="btn btn-soft-info">
+                            <i class="fas fa-up-right-from-square me-1"></i>完整图谱
+                        </a>
+                    </div>
+
+                    <div id="knowledgeGraphChart"></div>
+
+                    <div id="entityDetails" class="p-3 rounded-3" style="display: none; background: var(--surface-subtle); border: 1px solid var(--border-hairline);">
+                        <h6 class="fw-bold mb-2 d-flex align-items-center gap-2">
+                            <i class="fas fa-info-circle" style="color: var(--brand-primary);"></i>实体详情
+                        </h6>
+                        <div id="entityDetailsContent"></div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- 右侧 SFLT 体系说明面板 -->
+            <aside class="right-panel" id="rightPanel">
+                <div class="panel-header">
+                    <i class="fas fa-scale-balanced"></i>
+                    <span>SFLT 评估体系</span>
+                </div>
+                <p class="sflt-intro-text">
+                    结合权威知识库、AHP 权重与大语言模型协同评估，对小麦病害知识四维量化打分。
+                </p>
+
+                <div class="sflt-chip-list">
+                    <div class="sflt-chip">
+                        <div>
+                            <div class="sflt-chip-name">FA · 事实准确性</div>
+                            <div class="sflt-chip-sub">实体、关系与剂量数值核验</div>
+                        </div>
+                        <span class="sflt-weight top">35%</span>
+                    </div>
+                    <div class="sflt-chip">
+                        <div>
+                            <div class="sflt-chip-name">LC · 逻辑一致性</div>
+                            <div class="sflt-chip-sub">冲突检测与推理链完整性</div>
+                        </div>
+                        <span class="sflt-weight">25%</span>
+                    </div>
+                    <div class="sflt-chip">
+                        <div>
+                            <div class="sflt-chip-name">SP · 语义合理性</div>
+                            <div class="sflt-chip-sub">术语规范与语义矛盾识别</div>
+                        </div>
+                        <span class="sflt-weight">20%</span>
+                    </div>
+                    <div class="sflt-chip">
+                        <div>
+                            <div class="sflt-chip-name">T · 时效性检验</div>
+                            <div class="sflt-chip-sub">新鲜度、适期与禁限用复核</div>
+                        </div>
+                        <span class="sflt-weight">20%</span>
+                    </div>
+                </div>
+
+                <div class="rail-group-label" style="margin-left: 0;">平台能力</div>
+                <ul class="info-list">
+                    <li><i class="fas fa-check-circle"></i><span>多渠道录入：手动 / 文件 / 图片 / 网页</span></li>
+                    <li><i class="fas fa-check-circle"></i><span>自动三元组去重与置信度校验</span></li>
+                    <li><i class="fas fa-check-circle"></i><span>可视化图谱浏览与路径分析</span></li>
+                    <li><i class="fas fa-check-circle"></i><span>评估报告支持 PDF / HTML / JSON</span></li>
+                </ul>
+            </aside>
+        </div>
+    </div>
+
+    <!-- 模态框 -->
+    <!-- 手动输入模态框 -->
+    <div class="modal fade" id="manualInputModal" tabindex="-1" aria-labelledby="manualInputModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="manualInputModalLabel"><i class="fas fa-pen-to-square"></i> 手动输入三元组</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form action="/upload" method="post">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <div class="mb-3">
+                            <label for="head_entity" class="form-label">头实体</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-seedling"></i></span>
+                                <input type="text" class="form-control" id="head_entity" name="head_entity" placeholder="例如：小麦白粉病" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="relation" class="form-label">关系</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-link"></i></span>
+                                <input type="text" class="form-control" id="relation" name="relation" placeholder="例如：症状" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="tail_entity" class="form-label">尾实体</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-info-circle"></i></span>
+                                <input type="text" class="form-control" id="tail_entity" name="tail_entity" placeholder="例如：叶片出现白色粉状霉层" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="reference_text_manual" class="form-label">
+                                原文本参考 <span class="text-muted fw-normal">（可选，提供背景资料可增强评估说明）</span>
+                            </label>
+                            <textarea class="form-control" id="reference_text_manual" name="reference_text" rows="4" placeholder="粘贴相关文献资料或田间调查描述，例如：小麦白粉病主要危害叶片和茎秆，适宜温度15-20℃，相对湿度80%以上..."></textarea>
+                        </div>
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+                            <button type="button" class="btn btn-soft-secondary" data-bs-dismiss="modal">取消</button>
+                            <button type="submit" class="btn btn-brand">
+                                <i class="fas fa-check-circle me-1"></i>添加并评估
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 文件上传模态框 -->
+    <div class="modal fade" id="fileUploadModal" tabindex="-1" aria-labelledby="fileUploadModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="fileUploadModalLabel"><i class="fas fa-file-arrow-up"></i> 文件 / 图片上传</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form action="/upload" method="post" enctype="multipart/form-data">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <div class="upload-area upload-dropzone" onclick="document.getElementById('file').click()">
+                            <i class="fas fa-cloud-upload-alt d-block"></i>
+                            <p class="fw-bold mb-1" style="color: var(--text-primary);">点击选择或拖拽文件到此处</p>
+                            <small class="text-muted">支持 CSV、Excel、TXT、JSON、JPG / PNG 图片（单文件 ≤ 16MB）</small>
+                        </div>
+                        <input type="file" class="form-control d-none" id="file" name="file" accept=".csv,.xlsx,.xls,.txt,.json,.jpg,.jpeg,.png" onchange="handleFileSelect(this)">
+
+                        <div id="file-info" style="display: none;" class="alert alert-info mb-3">
+                            <i class="fas fa-file-alt me-2"></i>
+                            <strong>已选择文件：</strong><span id="selected-file"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="file_type" class="form-label">文件类型</label>
+                            <select class="form-select" id="file_type" name="file_type">
+                                <option value="auto">自动检测</option>
+                                <option value="csv">CSV 文件</option>
+                                <option value="excel">Excel 文件</option>
+                                <option value="txt">TXT 文本</option>
+                                <option value="json">JSON 文件</option>
+                                <option value="image">图片 OCR</option>
+                            </select>
+                        </div>
+
+                        <div id="delimiter-container" style="display: none;" class="mb-3">
+                            <label for="delimiter" class="form-label">分隔符</label>
+                            <input type="text" class="form-control" id="delimiter" name="delimiter" placeholder="默认为逗号（,）">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="reference_text_file" class="form-label">
+                                原文本参考 <span class="text-muted fw-normal">（可选）</span>
+                            </label>
+                            <textarea class="form-control" id="reference_text_file" name="reference_text" rows="3" placeholder="粘贴与该批数据对应的参考文本或背景资料..."></textarea>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+                            <button type="button" class="btn btn-soft-secondary" data-bs-dismiss="modal">取消</button>
+                            <button type="submit" name="upload" class="btn btn-brand">
+                                <i class="fas fa-upload me-1"></i>开始处理与评估
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 爬虫采集模态框 -->
+    <div class="modal fade" id="crawlModal" tabindex="-1" aria-labelledby="crawlModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="crawlModalLabel"><i class="fas fa-spider"></i> 网页 / 文档采集</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form action="/upload" method="post" enctype="multipart/form-data">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <div class="mb-3">
+                            <label for="crawl_url" class="form-label">目标网页链接</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-link"></i></span>
+                                <input type="text" class="form-control" id="crawl_url" name="crawl_url" placeholder="例如：https://example.com/wheat-disease">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="crawl_file" class="form-label">或上传非结构化文档</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-file-lines"></i></span>
+                                <input type="file" class="form-control" id="crawl_file" name="crawl_file" accept=".pdf,.docx,.doc,.txt">
+                            </div>
+                            <small class="text-muted">支持 PDF、Word (.docx) 与 TXT 文档自动抽取三元组</small>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+                            <button type="button" class="btn btn-soft-secondary" data-bs-dismiss="modal">取消</button>
+                            <button type="submit" name="crawl" class="btn btn-brand">
+                                <i class="fas fa-download me-1"></i>开始采集并评估
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 病害列表模态框 -->
+    <div class="modal fade" id="diseaseListModal" tabindex="-1" aria-labelledby="diseaseListModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="diseaseListModalLabel"><i class="fas fa-book-medical"></i> 小麦病害知识目录</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <input type="text" class="form-control" id="diseaseSearch" placeholder="按病害名称或描述关键词筛选...">
+                    </div>
+                    <div style="max-height: 460px; overflow-y: auto;">
+                        <div class="list-group" id="diseaseList">
+                            {% for disease in diseases %}
+                            <a href="#" class="list-group-item list-group-item-action disease-list-item" onclick="showDiseaseDetail({{ disease.id }}); return false;">
+                                <div class="d-flex w-100 justify-content-between align-items-center mb-1">
+                                    <h5 class="mb-0 fw-bold" style="font-size: 1rem; color: var(--text-primary);">
+                                        <i class="fas fa-leaf me-2" style="color: var(--brand-primary);"></i>{{ disease.name }}
+                                    </h5>
+                                    <span class="source-pill">{{ disease.triples|length }} 条三元组</span>
+                                </div>
+                                <p class="mb-1 text-muted small">{{ disease.description[:120] if disease.description else '暂无病害简介' }}{% if disease.description and disease.description|length > 120 %}...{% endif %}</p>
+                                <small class="text-muted"><i class="far fa-clock me-1"></i>{{ disease.created_at.strftime('%Y-%m-%d') }}</small>
+                            </a>
+                            {% else %}
+                            <div class="empty-state">
+                                <div class="empty-state-icon"><i class="fas fa-inbox"></i></div>
+                                <p class="mb-0">暂无录入的小麦病害数据</p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 病害详情模态框 -->
+    <div class="modal fade" id="diseaseDetailModal" tabindex="-1" aria-labelledby="diseaseDetailModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="diseaseDetailModalLabel"><i class="fas fa-info-circle"></i> 病害详情</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="diseaseDetailContent"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-soft-secondary" data-bs-dismiss="modal">关闭</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 延迟加载Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js" defer></script>
+    <script>
+        // 本地存储缓存
+        const localStorageCache = {
+            get: (key) => {
+                try {
+                    const item = localStorage.getItem(key);
+                    if (item) {
+                        const parsed = JSON.parse(item);
+                        if (parsed.expiry > Date.now()) {
+                            return parsed.data;
+                        }
+                        // 缓存过期，删除
+                        localStorage.removeItem(key);
+                    }
+                    return null;
+                } catch (e) {
+                    console.error('从本地存储获取数据失败:', e);
+                    return null;
+                }
+            },
+            set: (key, data, ttl = 3600000) => {
+                try {
+                    const item = {
+                        data: data,
+                        expiry: Date.now() + ttl
+                    };
+                    localStorage.setItem(key, JSON.stringify(item));
+                } catch (e) {
+                    console.error('保存数据到本地存储失败:', e);
+                }
+            },
+            remove: (key) => {
+                try {
+                    localStorage.removeItem(key);
+                } catch (e) {
+                    console.error('从本地存储删除数据失败:', e);
+                }
+            },
+            clear: () => {
+                try {
+                    localStorage.clear();
+                } catch (e) {
+                    console.error('清除本地存储失败:', e);
+                }
+            }
+        };
+        
+        // 防抖函数
+        function debounce(func, wait) {
+            let timeout;
+            return function() {
+                const context = this;
+                const args = arguments;
+                clearTimeout(timeout);
+                timeout = setTimeout(() => func.apply(context, args), wait);
+            };
+        };
+        
+        // 节流函数
+        function throttle(func, limit) {
+            let inThrottle;
+            return function() {
+                const args = arguments;
+                const context = this;
+                if (!inThrottle) {
+                    func.apply(context, args);
+                    inThrottle = true;
+                    setTimeout(() => inThrottle = false, limit);
+                }
+            };
+        };
+        // HTML 转义，防止 DOM XSS
+        function escapeHtml(value) {
+            return String(value == null ? '' : value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // 生成近七天的日期（无数据时作空坐标占位）
+        function getLast7Days() {
+            const days = [];
+            const today = new Date();
+            
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date(today);
+                date.setDate(today.getDate() - i);
+                const month = date.getMonth() + 1;
+                const day = date.getDate();
+                days.push(`${month}/${day}`);
+            }
+            
+            return days;
+        }
+        
+        // 文件选择处理
+        function handleFileSelect(input) {
+            const fileInfo = document.getElementById('file-info');
+            const selectedFile = document.getElementById('selected-file');
+            
+            if (input.files && input.files[0]) {
+                fileInfo.style.display = 'block';
+                selectedFile.textContent = input.files[0].name;
+            } else {
+                fileInfo.style.display = 'none';
+            }
+        }
+        
+        // 拖拽上传功能
+        const uploadArea = document.querySelector('.upload-area');
+        if (uploadArea) {
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.style.background = '#eaf3ec';
+                uploadArea.style.borderColor = '#1e5631';
+            });
+            
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.style.background = '#f8faf7';
+                uploadArea.style.borderColor = '#cdd6c9';
+            });
+            
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.style.background = '#f8faf7';
+                uploadArea.style.borderColor = '#cdd6c9';
+                
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    document.getElementById('file').files = files;
+                    handleFileSelect(document.getElementById('file'));
+                }
+            });
+        }
+        
+        // 文件类型选择处理
+        const fileTypeSelect = document.getElementById('file_type');
+        const delimiterContainer = document.getElementById('delimiter-container');
+        if (fileTypeSelect && delimiterContainer) {
+            fileTypeSelect.addEventListener('change', function() {
+                if (this.value === 'csv' || this.value === 'txt') {
+                    delimiterContainer.style.display = 'block';
+                } else {
+                    delimiterContainer.style.display = 'none';
+                }
+            });
+        }
+        
+        // 质量评估按钮点击事件
+        function toggleSubFunctions() {
+            const subFunctions = document.getElementById('qaSubFunctions');
+            const arrow = document.getElementById('qaArrow');
+            
+            if (subFunctions.classList.contains('expanded')) {
+                subFunctions.classList.remove('expanded');
+                arrow.style.transform = 'rotate(0deg)';
+            } else {
+                subFunctions.classList.add('expanded');
+                arrow.style.transform = 'rotate(180deg)';
+            }
+        }
+        
+        // 病害搜索功能
+        const diseaseSearch = document.getElementById('diseaseSearch');
+        if (diseaseSearch) {
+            diseaseSearch.addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+                const diseaseItems = document.querySelectorAll('#diseaseList .list-group-item');
+                
+                diseaseItems.forEach(item => {
+                    const diseaseName = item.querySelector('h5').textContent.toLowerCase();
+                    const diseaseDescription = item.querySelector('p').textContent.toLowerCase();
+                    
+                    if (diseaseName.includes(searchTerm) || diseaseDescription.includes(searchTerm)) {
+                        item.style.display = 'block';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+            });
+        }
+        
+        // 显示病害详情
+        function showDiseaseDetail(diseaseId) {
+            const diseaseDetailContent = document.getElementById('diseaseDetailContent');
+            
+            diseaseDetailContent.innerHTML = `
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+                        <span class="visually-hidden">加载中...</span>
+                    </div>
+                    <p class="mt-3 text-muted">正在加载病害详情...</p>
+                </div>
+            `;
+            
+            const modal = new bootstrap.Modal(document.getElementById('diseaseDetailModal'));
+            modal.show();
+            
+            fetch(`/api/disease/${encodeURIComponent(diseaseId)}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        diseaseDetailContent.innerHTML = `
+                            <div class="alert alert-danger">
+                                <i class="fas fa-exclamation-circle me-2"></i>${escapeHtml(data.error)}
+                            </div>
+                        `;
+                        return;
+                    }
+                    
+                    const triplesByRelation = {};
+                    (data.triples || []).forEach(triple => {
+                        if (!triplesByRelation[triple.relation]) {
+                            triplesByRelation[triple.relation] = [];
+                        }
+                        if (!triplesByRelation[triple.relation].includes(triple.tail_entity)) {
+                            triplesByRelation[triple.relation].push(triple.tail_entity);
+                        }
+                    });
+                    
+                    let diseaseFeatures = '';
+                    let preventionSuggestions = '';
+                    
+                    if (triplesByRelation['症状'] || triplesByRelation['发病条件'] || triplesByRelation['特征']) {
+                        diseaseFeatures = `
+                            <div class="card border-0 shadow-sm mb-4">
+                                <div class="card-body">
+                                    <h5 class="card-title text-primary mb-3"><i class="fas fa-exclamation-triangle me-2"></i>病害特点</h5>
+                                    ${triplesByRelation['症状'] ? `<p><strong>症状：</strong>${escapeHtml(triplesByRelation['症状'].join('；'))}</p>` : ''}
+                                    ${triplesByRelation['发病条件'] ? `<p><strong>发病条件：</strong>${escapeHtml(triplesByRelation['发病条件'].join('；'))}</p>` : ''}
+                                    ${triplesByRelation['特征'] ? `<p><strong>特征：</strong>${escapeHtml(triplesByRelation['特征'].join('；'))}</p>` : ''}
+                                    ${data.description ? `<p><strong>描述：</strong>${escapeHtml(data.description)}</p>` : ''}
+                                </div>
+                            </div>
+                        `;
+                    }
+                    
+                    if (triplesByRelation['防治措施'] || triplesByRelation['防治建议'] || triplesByRelation['防治方法']) {
+                        preventionSuggestions = `
+                            <div class="card border-0 shadow-sm mb-4">
+                                <div class="card-body">
+                                    <h5 class="card-title text-success mb-3"><i class="fas fa-shield-alt me-2"></i>防治建议</h5>
+                                    ${triplesByRelation['防治措施'] ? `<p><strong>防治措施：</strong>${escapeHtml(triplesByRelation['防治措施'].join('；'))}</p>` : ''}
+                                    ${triplesByRelation['防治建议'] ? `<p><strong>防治建议：</strong>${escapeHtml(triplesByRelation['防治建议'].join('；'))}</p>` : ''}
+                                    ${triplesByRelation['防治方法'] ? `<p><strong>防治方法：</strong>${escapeHtml(triplesByRelation['防治方法'].join('；'))}</p>` : ''}
+                                </div>
+                            </div>
+                        `;
+                    }
+                    
+                    let triplesHtml = '';
+                    if ((data.triples || []).length > 0) {
+                        triplesHtml = `
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-body">
+                                    <h5 class="card-title text-info mb-3"><i class="fas fa-database me-2"></i>相关三元组 (${data.triples.length}个)</h5>
+                                    <div class="table-responsive">
+                                        <table class="table table-hover table-bordered">
+                                            <thead class="table-light">
+                                                <tr>
+                                                    <th>头实体</th>
+                                                    <th>关系</th>
+                                                    <th>尾实体</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                ${data.triples.map(triple => `
+                                                    <tr>
+                                                        <td><strong>${escapeHtml(data.name)}</strong></td>
+                                                        <td><span class="badge bg-secondary">${escapeHtml(triple.relation)}</span></td>
+                                                        <td>${escapeHtml(triple.tail_entity)}</td>
+                                                    </tr>
+                                                `).join('')}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                    
+                    diseaseDetailContent.innerHTML = `
+                        <div class="card border-0 shadow mb-4">
+                            <div class="card-body text-center py-4">
+                                <h2 class="display-5 fw-bold text-primary mb-3">
+                                    <i class="fas fa-leaf me-3"></i>${escapeHtml(data.name)}
+                                </h2>
+                                <p class="lead text-muted">${escapeHtml(data.description || '暂无详细描述')}</p>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">${diseaseFeatures || '<div class="alert alert-light">暂无病害特点信息</div>'}</div>
+                            <div class="col-md-6">${preventionSuggestions || '<div class="alert alert-light">暂无防治建议信息</div>'}</div>
+                        </div>
+                        ${triplesHtml}
+                    `;
+                })
+                .catch(error => {
+                    console.error('获取病害详情失败:', error);
+                    diseaseDetailContent.innerHTML = `
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-circle me-2"></i>获取病害详情失败，请稍后重试
+                        </div>
+                    `;
+                });
+        }
+        
+        // 响应式调整
+        window.addEventListener('resize', function() {
+            if (trendChart) {
+                trendChart.resize();
+            }
+        });
+        
+        // 视图切换功能
+        let knowledgeGraphChart = null;
+        
+        function showHomeView() {
+            // 显示首页视图，隐藏知识图谱视图
+            document.getElementById('homeView').style.display = 'flex';
+            document.getElementById('knowledgeGraphView').style.display = 'none';
+            
+            // 更新面板标题和图标
+            document.getElementById('centerPanelIcon').className = 'fas fa-chart-line';
+            document.getElementById('centerPanelTitle').textContent = '系统使用趋势与质量分析';
+            
+            // 显示右侧面板
+            document.getElementById('rightPanel').style.display = 'flex';
+            // 恢复中间面板宽度
+            document.getElementById('centerPanel').style.gridColumn = '2';
+
+            setTimeout(() => {
+                if (window.trendChart) window.trendChart.resize();
+                if (window.qualityRadarChart) window.qualityRadarChart.resize();
+                if (window.qualityPieChart) window.qualityPieChart.resize();
+            }, 60);
+        }
+        
+        function showKnowledgeGraph() {
+            // 显示知识图谱视图，隐藏首页视图
+            document.getElementById('homeView').style.display = 'none';
+            document.getElementById('knowledgeGraphView').style.display = 'flex';
+            
+            // 更新面板标题和图标
+            document.getElementById('centerPanelIcon').className = 'fas fa-project-diagram';
+            document.getElementById('centerPanelTitle').textContent = '小麦病害知识图谱';
+            
+            // 隐藏右侧面板
+            document.getElementById('rightPanel').style.display = 'none';
+            // 调整中间面板宽度
+            document.getElementById('centerPanel').style.gridColumn = '2 / -1';
+            
+            // 加载知识图谱数据
+            loadKnowledgeGraph();
+        }
+        
+        function loadKnowledgeGraph() {
+            // 尝试从缓存获取数据
+            const cachedData = localStorageCache.get('knowledge_graph_data');
+            if (cachedData) {
+                console.log('从缓存加载知识图谱数据');
+                updateKnowledgeGraphStats(cachedData);
+                initKnowledgeGraph(cachedData.nodes, cachedData.edges);
+                return;
+            }
+            
+            console.log('从服务器加载知识图谱数据');
+            fetch('/api/knowledge-graph')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // 缓存数据
+                        localStorageCache.set('knowledge_graph_data', data, 3600000); // 缓存1小时
+                        
+                        // 更新统计信息
+                        updateKnowledgeGraphStats(data);
+                        
+                        // 初始化或更新知识图谱
+                        initKnowledgeGraph(data.nodes, data.edges);
+                    }
+                })
+                .catch(error => {
+                    console.error('加载知识图谱失败:', error);
+                });
+        }
+        
+        function updateKnowledgeGraphStats(data) {
+            // 更新统计信息
+            document.getElementById('kgNodeCount').textContent = data.nodes.length;
+            document.getElementById('kgEdgeCount').textContent = data.edges.length;
+            
+            // 统计关系类型
+            const relationTypes = new Set();
+            data.edges.forEach(edge => relationTypes.add(edge.relation));
+            document.getElementById('kgRelationTypeCount').textContent = relationTypes.size;
+        }
+        
+        function initKnowledgeGraph(nodes, edges) {
+            const chartDom = document.getElementById('knowledgeGraphChart');
+            knowledgeGraphChart = echarts.init(chartDom);
+            
+            const option = {
+                title: {
+                    text: '小麦病害知识图谱',
+                    left: 'center'
+                },
+                tooltip: {
+                    formatter: function(params) {
+                        if (params.dataType === 'node') {
+                            return params.data.name;
+                        } else {
+                            return params.data.relation;
+                        }
+                    }
+                },
+                animationDurationUpdate: 1500,
+                animationEasingUpdate: 'quinticInOut',
+                series: [
+                    {
+                        type: 'graph',
+                        layout: 'force',
+                        force: {
+                            repulsion: 100,
+                            edgeLength: [80, 120]
+                        },
+                        roam: true,
+                        label: {
+                            show: true,
+                            position: 'right',
+                            formatter: '{b}'
+                        },
+                        edgeSymbol: ['circle', 'arrow'],
+                        edgeSymbolSize: [4, 10],
+                        edgeLabel: {
+                            fontSize: 12,
+                            formatter: '{c}'
+                        },
+                        data: nodes.map(node => ({
+                            id: node.id,
+                            name: node.name,
+                            symbolSize: 30,
+                            itemStyle: {
+                                color: node.category === 'disease' ? '#1e5631' : '#c88a1e'
+                            }
+                        })),
+                        links: edges.map(edge => ({
+                            source: edge.source,
+                            target: edge.target,
+                            label: {
+                                show: true,
+                                formatter: edge.relation
+                            },
+                            lineStyle: {
+                                width: 2,
+                                color: '#999'
+                            }
+                        })),
+                        lineStyle: {
+                            opacity: 0.9,
+                            width: 2,
+                            curveness: 0
+                        }
+                    }
+                ]
+            };
+            
+            knowledgeGraphChart.setOption(option);
+            
+            // 点击节点显示详情
+            knowledgeGraphChart.on('click', function(params) {
+                if (params.dataType === 'node') {
+                    showEntityDetails(params.data.name);
+                }
+            });
+        }
+        
+        function showEntityDetails(entityName) {
+            const detailsContent = document.getElementById('entityDetailsContent');
+            const detailsSection = document.getElementById('entityDetails');
+            
+            detailsContent.innerHTML = '<div class="text-center"><i class="fas fa-spinner fa-spin"></i> 加载中...</div>';
+            detailsSection.style.display = 'block';
+            
+            // 尝试从缓存获取
+            const cacheKey = `entity_details_${entityName}`;
+            const cachedData = localStorageCache.get(cacheKey);
+            
+            if (cachedData) {
+                renderEntityDetails(entityName, cachedData);
+                return;
+            }
+            
+            // 从API获取实体详情
+            fetch(`/api/entity-details?entity=${encodeURIComponent(entityName)}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // 缓存数据
+                        localStorageCache.set(cacheKey, data, 3600000); // 缓存1小时
+                        renderEntityDetails(entityName, data);
+                    } else {
+                        detailsContent.innerHTML = '<div class="alert alert-light">暂无详情信息</div>';
+                    }
+                })
+                .catch(error => {
+                    console.error('加载实体详情失败:', error);
+                    detailsContent.innerHTML = '<div class="alert alert-danger">加载失败</div>';
+                });
+        }
+        
+        function renderEntityDetails(entityName, data) {
+            const detailsContent = document.getElementById('entityDetailsContent');
+            const relations = data.relations || [];
+            let html = `
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <h6 class="font-weight-bold mb-2">${escapeHtml(entityName)}</h6>
+                        <p class="text-muted">相关关系：${relations.length} 个</p>
+                        ${relations.length > 0 ? `
+                            <ul class="list-group mt-2">
+                                ${relations.map(rel => `
+                                    <li class="list-group-item">
+                                        <strong>${escapeHtml(rel.relation)}</strong>: ${escapeHtml(rel.target)}
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        ` : '<p class="text-muted">暂无相关关系</p>'}
+                    </div>
+                </div>
+            `;
+            detailsContent.innerHTML = html;
+        }
+        
+        function refreshKnowledgeGraph() {
+            // 清除缓存
+            localStorageCache.remove('knowledge_graph_data');
+            loadKnowledgeGraph();
+        }
+        
+        // 防抖搜索函数
+        const debouncedSearchEntity = debounce(function() {
+            const searchTerm = document.getElementById('entitySearchInput').value.trim();
+            if (searchTerm) {
+                searchEntity(searchTerm);
+            }
+        }, 300);
+        
+        // 绑定搜索输入事件和图表初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('entitySearchInput');
+            if (searchInput) {
+                searchInput.addEventListener('input', debouncedSearchEntity);
+            }
+            
+            // 数据库管理链接点击处理
+            const adminLink = document.getElementById('adminLink');
+            if (adminLink) {
+                adminLink.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    window.location.href = this.getAttribute('href');
+                });
+            }
+            
+            // 初始化系统使用趋势图表、SFLT 雷达图与质量等级分布图（全部接入真实数据库统计）
+            const distColors = {
+                '优秀': '#1e5631',
+                '良好': '#1d6f7a',
+                '一般': '#c88a1e',
+                '较差': '#c43d32'
+            };
+
+            if (document.getElementById('trendChart')) {
+                window.trendChart = echarts.init(document.getElementById('trendChart'));
+                window.trendOption = {
+                    tooltip: {
+                        trigger: 'axis',
+                        backgroundColor: 'rgba(255,255,255,0.95)',
+                        borderColor: '#eee',
+                        borderWidth: 1,
+                        textStyle: { color: '#333' }
+                    },
+                    legend: {
+                        data: ['三元组数量', '评估次数'],
+                        bottom: 0,
+                        itemWidth: 12,
+                        itemHeight: 8,
+                        textStyle: { fontSize: 11, color: '#536358' },
+                        icon: 'roundRect'
+                    },
+                    grid: {
+                        left: '2%',
+                        right: '3%',
+                        bottom: '16%',
+                        top: '8%',
+                        containLabel: true
+                    },
+                    xAxis: {
+                        type: 'category',
+                        data: getLast7Days(),
+                        axisLine: { lineStyle: { color: '#ddd' } },
+                        axisLabel: { color: '#666' }
+                    },
+                    yAxis: {
+                        type: 'value',
+                        minInterval: 1,
+                        axisLine: { show: false },
+                        axisTick: { show: false },
+                        splitLine: { lineStyle: { color: '#f0f0f0' } },
+                        axisLabel: { color: '#666' }
+                    },
+                    series: [
+                        {
+                            name: '三元组数量',
+                            type: 'line',
+                            smooth: true,
+                            data: [0, 0, 0, 0, 0, 0, 0],
+                            itemStyle: { color: '#1e5631' },
+                            lineStyle: { width: 3, color: '#1e5631' },
+                            areaStyle: {
+                                color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                    { offset: 0, color: 'rgba(30, 86, 49, 0.24)' },
+                                    { offset: 1, color: 'rgba(30, 86, 49, 0.02)' }
+                                ])
+                            },
+                            symbolSize: 7,
+                            symbol: 'circle'
+                        },
+                        {
+                            name: '评估次数',
+                            type: 'line',
+                            smooth: true,
+                            data: [0, 0, 0, 0, 0, 0, 0],
+                            itemStyle: { color: '#c88a1e' },
+                            lineStyle: { width: 2.5, type: 'dashed', color: '#c88a1e' },
+                            areaStyle: {
+                                color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                    { offset: 0, color: 'rgba(200, 138, 30, 0.20)' },
+                                    { offset: 1, color: 'rgba(200, 138, 30, 0.02)' }
+                                ])
+                            },
+                            symbolSize: 7,
+                            symbol: 'diamond'
+                        }
+                    ]
+                };
+                window.trendChart.setOption(window.trendOption);
+            }
+
+            if (document.getElementById('qualityRadar')) {
+                window.qualityRadarChart = echarts.init(document.getElementById('qualityRadar'));
+                window.radarOption = {
+                    tooltip: { trigger: 'item' },
+                    radar: {
+                        indicator: [
+                            { name: '语义合理性', max: 1 },
+                            { name: '事实准确性', max: 1 },
+                            { name: '逻辑一致性', max: 1 },
+                            { name: '时效性', max: 1 }
+                        ],
+                        shape: 'circle',
+                        radius: '56%',
+                        center: ['50%', '52%'],
+                        nameGap: 6,
+                        splitNumber: 4,
+                        axisName: { color: '#536358', fontSize: 11 },
+                        splitLine: {
+                            lineStyle: {
+                                color: ['rgba(30, 86, 49, 0.08)', 'rgba(30, 86, 49, 0.14)', 'rgba(30, 86, 49, 0.20)', 'rgba(30, 86, 49, 0.26)', 'rgba(30, 86, 49, 0.32)']
+                            }
+                        },
+                        splitArea: {
+                            show: true,
+                            areaStyle: {
+                                color: ['rgba(30, 86, 49, 0.01)', 'rgba(30, 86, 49, 0.03)', 'rgba(30, 86, 49, 0.05)', 'rgba(30, 86, 49, 0.07)', 'rgba(30, 86, 49, 0.09)']
+                            }
+                        },
+                        axisLine: { lineStyle: { color: 'rgba(30, 86, 49, 0.35)' } }
+                    },
+                    series: [{
+                        name: '质量评估维度',
+                        type: 'radar',
+                        data: [{
+                            value: [0, 0, 0, 0],
+                            name: '实测平均分',
+                            areaStyle: { color: 'rgba(30, 86, 49, 0.22)' },
+                            lineStyle: { color: '#1e5631', width: 2.5 },
+                            itemStyle: { color: '#1e5631' }
+                        }]
+                    }]
+                };
+                window.qualityRadarChart.setOption(window.radarOption);
+            }
+
+            if (document.getElementById('qualityPie')) {
+                window.qualityPieChart = echarts.init(document.getElementById('qualityPie'));
+                window.pieOption = {
+                    tooltip: {
+                        trigger: 'item',
+                        formatter: '{a} <br/>{b}: {c} 条 ({d}%)'
+                    },
+                    legend: {
+                        orient: 'horizontal',
+                        left: 'center',
+                        bottom: 0,
+                        itemWidth: 10,
+                        itemHeight: 10,
+                        textStyle: { color: '#536358', fontSize: 11 },
+                        data: ['优秀', '良好', '一般', '较差']
+                    },
+                    series: [{
+                        name: '质量等级',
+                        type: 'pie',
+                        center: ['50%', '43%'],
+                        radius: ['42%', '70%'],
+                        avoidLabelOverlap: false,
+                        itemStyle: { borderRadius: 10, borderColor: '#fff', borderWidth: 2 },
+                        label: { show: false, position: 'center' },
+                        emphasis: { label: { show: true, fontSize: 16, fontWeight: 'bold' } },
+                        labelLine: { show: false },
+                        data: [
+                            { value: 0, name: '优秀', itemStyle: { color: distColors['优秀'] } },
+                            { value: 0, name: '良好', itemStyle: { color: distColors['良好'] } },
+                            { value: 0, name: '一般', itemStyle: { color: distColors['一般'] } },
+                            { value: 0, name: '较差', itemStyle: { color: distColors['较差'] } }
+                        ]
+                    }]
+                };
+                window.qualityPieChart.setOption(window.pieOption);
+            }
+
+            window.loadDashboardAnalytics = function(mode) {
+                const targetMode = mode || 'recent_active';
+                const activeBtn = document.getElementById('trendModeActiveBtn');
+                const btn7d = document.getElementById('trendMode7dBtn');
+                const titleText = document.getElementById('trendTitleText');
+                if (activeBtn && btn7d) {
+                    const isActive = targetMode === 'recent_active';
+                    activeBtn.className = (isActive ? 'btn btn-brand' : 'btn btn-soft-secondary') + ' py-0 px-2';
+                    btn7d.className = (!isActive ? 'btn btn-brand' : 'btn btn-soft-secondary') + ' py-0 px-2';
+                }
+                if (titleText) {
+                    titleText.textContent = targetMode === 'recent_active'
+                        ? '最近活跃期三元组入库与评估趋势'
+                        : '近 7 日三元组入库与评估活跃趋势';
+                }
+
+                fetch('/api/dashboard-analytics?mode=' + encodeURIComponent(targetMode))
+                    .then(r => r.json())
+                    .then(data => {
+                        if (!data || !data.success) return;
+                        if (window.trendChart && window.trendOption) {
+                            window.trendOption.xAxis.data = data.dates || [];
+                            window.trendOption.series[0].data = data.triple_counts || [];
+                            window.trendOption.series[1].data = data.evaluation_counts || [];
+                            window.trendChart.setOption(window.trendOption);
+                        }
+                        if (window.qualityRadarChart && window.radarOption && data.radar) {
+                            window.radarOption.series[0].data[0].value = [
+                                data.radar.sp || 0,
+                                data.radar.fa || 0,
+                                data.radar.lc || 0,
+                                data.radar.t || 0
+                            ];
+                            window.qualityRadarChart.setOption(window.radarOption);
+                        }
+                        if (window.qualityPieChart && window.pieOption && Array.isArray(data.distribution)) {
+                            window.pieOption.series[0].data = data.distribution.map(item => ({
+                                value: item.value,
+                                name: item.name,
+                                itemStyle: { color: distColors[item.name] || '#64748b' }
+                            }));
+                            window.qualityPieChart.setOption(window.pieOption);
+                        }
+                    })
+                    .catch(err => console.error('加载工作台真实分析数据失败:', err));
+            };
+
+            window.loadDashboardAnalytics('recent_active');
+            
+            // 响应式调整
+            window.addEventListener('resize', function() {
+                if (window.trendChart) {
+                    window.trendChart.resize();
+                }
+                if (window.qualityRadarChart) {
+                    window.qualityRadarChart.resize();
+                }
+                if (window.qualityPieChart) {
+                    window.qualityPieChart.resize();
+                }
+                if (knowledgeGraphChart && typeof knowledgeGraphChart.resize === 'function') {
+                    knowledgeGraphChart.resize();
+                }
+            });
+        });
+        
+        function searchEntity(searchTerm) {
+            // 搜索实体并高亮显示
+            console.log('搜索实体:', searchTerm);
+            
+            // 尝试从缓存获取搜索结果
+            const cacheKey = `search_result_${searchTerm}`;
+            const cachedResult = localStorageCache.get(cacheKey);
+            
+            if (cachedResult) {
+                highlightSearchResult(cachedResult);
+                return;
+            }
+            
+            // 从API搜索
+            fetch(`/api/search-entities?keyword=${encodeURIComponent(searchTerm)}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.entities && data.entities.length > 0) {
+                        // 缓存搜索结果
+                        localStorageCache.set(cacheKey, data.entities, 3600000); // 缓存1小时
+                        highlightSearchResult(data.entities);
+                    } else {
+                        alert('未找到匹配的实体');
+                    }
+                })
+                .catch(error => {
+                    console.error('搜索失败:', error);
+                    alert('搜索失败，请稍后重试');
+                });
+        }
+        
+        function highlightSearchResult(entities) {
+            if (!knowledgeGraphChart) return;
+            
+            const option = knowledgeGraphChart.getOption();
+            const series = option.series[0];
+            
+            // 重置所有节点样式
+            series.data.forEach(node => {
+                delete node.itemStyle;
+            });
+            
+            // 高亮匹配的节点
+            const entityNames = entities.map(e => e.name);
+            series.data.forEach(node => {
+                if (entityNames.includes(node.name)) {
+                    node.itemStyle = {
+                        borderColor: '#ff6b6b',
+                        borderWidth: 3,
+                        shadowBlur: 20,
+                        shadowColor: '#ff6b6b'
+                    };
+                }
+            });
+            
+            knowledgeGraphChart.setOption(option);
+        }
+    </script>
+</body>
+</html>

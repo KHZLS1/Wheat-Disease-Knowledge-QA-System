@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>注册 - 小麦病害知识质量评估系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/theme.css') }}" rel="stylesheet">
+    <style>
+        html, body {
+            height: 100%;
+        }
+
+        .auth-shell {
+            display: grid;
+            grid-template-columns: 1.12fr 1fr;
+            min-height: 100vh;
+        }
+
+        .auth-showcase {
+            background:
+                radial-gradient(ellipse at 16% 14%, rgba(200, 138, 30, 0.24) 0%, transparent 45%),
+                radial-gradient(ellipse at 88% 86%, rgba(29, 111, 122, 0.34) 0%, transparent 50%),
+                linear-gradient(150deg, #0d2417 0%, #163d25 50%, #1e5631 100%);
+            color: #f4f7f4;
+            padding: 40px 56px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-showcase::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.075) 1px, transparent 1px);
+            background-size: 24px 24px;
+            pointer-events: none;
+        }
+
+        .showcase-deco {
+            position: absolute;
+            right: -36px;
+            bottom: -36px;
+            width: 340px;
+            height: 340px;
+            opacity: 0.10;
+            pointer-events: none;
+        }
+
+        .showcase-top,
+        .showcase-middle,
+        .showcase-bottom {
+            position: relative;
+            z-index: 1;
+            max-width: 540px;
+        }
+
+        .showcase-brand-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .showcase-logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(247, 223, 156, 0.35);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #f7df9c;
+            font-size: 1.2rem;
+        }
+
+        .showcase-brand-name {
+            font-size: 0.94rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            color: #fff;
+        }
+
+        .showcase-brand-en {
+            font-size: 0.72rem;
+            color: rgba(247, 223, 156, 0.85);
+            letter-spacing: 0.08em;
+        }
+
+        .showcase-middle {
+            margin: 24px 0;
+        }
+
+        .auth-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: rgba(200, 138, 30, 0.20);
+            border: 1px solid rgba(247, 223, 156, 0.32);
+            color: #f7df9c;
+            font-size: 0.76rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .auth-showcase h1 {
+            font-size: clamp(1.7rem, 2.3vw, 2.15rem);
+            font-weight: 700;
+            line-height: 1.26;
+            letter-spacing: -0.02em;
+            margin: 0 0 12px;
+        }
+
+        .lead-desc {
+            font-size: 0.93rem;
+            line-height: 1.65;
+            color: rgba(244, 247, 244, 0.78);
+            margin-bottom: 24px;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .feature-tile {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 13px;
+            padding: 14px 16px;
+            transition: border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .feature-tile:hover {
+            background: rgba(255, 255, 255, 0.11);
+            border-color: rgba(247, 223, 156, 0.35);
+        }
+
+        .feature-tile-head {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin-bottom: 6px;
+        }
+
+        .feature-tile-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            background: rgba(247, 223, 156, 0.14);
+            color: #f7df9c;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+
+        .feature-tile h6 {
+            margin: 0;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .feature-tile p {
+            margin: 0;
+            font-size: 0.77rem;
+            line-height: 1.48;
+            color: rgba(244, 247, 244, 0.72);
+        }
+
+        .showcase-bottom {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding-top: 18px;
+            border-top: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .metric-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 11px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            font-size: 0.75rem;
+            color: rgba(244, 247, 244, 0.88);
+        }
+
+        .metric-chip .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #f7df9c;
+        }
+
+        .auth-panel {
+            background:
+                radial-gradient(circle at 82% 16%, rgba(30, 86, 49, 0.06) 0%, transparent 45%),
+                radial-gradient(circle at 18% 88%, rgba(200, 138, 30, 0.07) 0%, transparent 45%),
+                var(--surface-canvas);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 28px 24px;
+        }
+
+        .auth-card-wrap {
+            width: 100%;
+            max-width: 416px;
+        }
+
+        .auth-card {
+            background: var(--surface-card);
+            border: 1px solid var(--border-hairline);
+            border-radius: 20px;
+            box-shadow: 0 14px 40px rgba(18, 35, 24, 0.08), 0 2px 6px rgba(18, 35, 24, 0.04);
+            overflow: hidden;
+        }
+
+        .auth-card-accent {
+            height: 4px;
+            background: linear-gradient(90deg, var(--brand-primary) 0%, #2c7a4b 60%, var(--brand-accent) 100%);
+        }
+
+        .auth-card-body {
+            padding: 28px 32px 26px;
+        }
+
+        .auth-mode-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+            padding: 4px;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border-hairline);
+            border-radius: 11px;
+            margin-bottom: 22px;
+        }
+
+        .auth-mode-tab {
+            text-align: center;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.18s ease;
+        }
+
+        .auth-mode-tab:hover {
+            color: var(--brand-primary);
+        }
+
+        .auth-mode-tab.active {
+            background: #fff;
+            color: var(--brand-primary);
+            box-shadow: var(--shadow-xs);
+        }
+
+        .auth-card-head {
+            margin-bottom: 18px;
+        }
+
+        .auth-card-head h2 {
+            font-size: 1.38rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin: 0 0 4px;
+            letter-spacing: -0.01em;
+        }
+
+        .auth-card-head p {
+            margin: 0;
+            font-size: 0.86rem;
+            color: var(--text-secondary);
+        }
+
+        .auth-field {
+            margin-bottom: 14px;
+        }
+
+        .auth-field .form-label {
+            font-size: 0.84rem;
+            margin-bottom: 5px;
+        }
+
+        .auth-input-group {
+            display: flex;
+            align-items: center;
+            border: 1px solid var(--border-strong);
+            border-radius: 10px;
+            background: #fff;
+            transition: border-color 0.18s ease, box-shadow 0.18s ease;
+            overflow: hidden;
+        }
+
+        .auth-input-group:focus-within {
+            border-color: var(--brand-primary);
+            box-shadow: 0 0 0 3px rgba(30, 86, 49, 0.12);
+        }
+
+        .auth-input-icon {
+            padding: 0 11px 0 13px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .auth-input-group input {
+            flex: 1;
+            border: none;
+            padding: 10px 10px 10px 0;
+            font-size: 0.92rem;
+            color: var(--text-primary);
+            background: transparent;
+            outline: none;
+            width: 100%;
+        }
+
+        .auth-input-toggle {
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            padding: 0 13px;
+            cursor: pointer;
+            font-size: 0.88rem;
+        }
+
+        .auth-input-toggle:hover {
+            color: var(--brand-primary);
+        }
+
+        .auth-hint {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            margin: 4px 0 0;
+        }
+
+        .auth-submit {
+            width: 100%;
+            padding: 11px 16px;
+            border-radius: 10px;
+            font-size: 0.94rem;
+            margin-top: 8px;
+        }
+
+        .auth-footnote {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            margin-top: 16px;
+        }
+
+        @media (max-width: 960px) {
+            .auth-shell {
+                grid-template-columns: 1fr;
+            }
+            .auth-showcase {
+                padding: 28px 24px;
+            }
+            .showcase-middle {
+                margin: 18px 0;
+            }
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-shell">
+        <aside class="auth-showcase">
+            <svg class="showcase-deco" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+                <circle cx="130" cy="130" r="110" stroke="#F7DF9C" stroke-width="1.2" stroke-dasharray="4 6"/>
+                <circle cx="130" cy="130" r="78" stroke="#FFFFFF" stroke-width="1"/>
+                <path d="M96 185 C100 135 112 95 140 42" stroke="#F7DF9C" stroke-width="3" stroke-linecap="round"/>
+                <ellipse cx="116" cy="128" rx="14" ry="7" transform="rotate(-38 116 128)" fill="#F7DF9C"/>
+                <ellipse cx="126" cy="104" rx="14" ry="7" transform="rotate(-38 126 104)" fill="#F7DF9C"/>
+                <ellipse cx="136" cy="80" rx="13" ry="6.5" transform="rotate(-38 136 80)" fill="#F7DF9C"/>
+                <ellipse cx="94" cy="116" rx="14" ry="7" transform="rotate(28 94 116)" fill="#FFFFFF"/>
+                <ellipse cx="105" cy="92" rx="14" ry="7" transform="rotate(28 105 92)" fill="#FFFFFF"/>
+                <ellipse cx="118" cy="68" rx="13" ry="6.5" transform="rotate(28 118 68)" fill="#FFFFFF"/>
+            </svg>
+
+            <div class="showcase-top">
+                <div class="showcase-brand-bar">
+                    <span class="showcase-logo"><i class="fas fa-seedling"></i></span>
+                    <div>
+                        <div class="showcase-brand-name">小麦病害知识质量评估系统</div>
+                        <div class="showcase-brand-en">WHEAT DISEASE KNOWLEDGE QUALITY PLATFORM</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="showcase-middle">
+                <div class="auth-eyebrow">
+                    <i class="fas fa-user-plus"></i>
+                    <span>新用户注册 · AGRI-KG PLATFORM</span>
+                </div>
+                <h1>加入小麦病害知识<br>智能质量评估平台</h1>
+                <p class="lead-desc">
+                    创建您的账号即可使用多源病害知识录入、SFLT 四维自动评估、知识图谱可视化浏览与评估历史追踪能力。
+                </p>
+
+                <div class="feature-grid">
+                    <div class="feature-tile">
+                        <div class="feature-tile-head">
+                            <span class="feature-tile-icon"><i class="fas fa-scale-balanced"></i></span>
+                            <h6>SFLT 四维评估</h6>
+                        </div>
+                        <p>12 项细粒度子指标加权打分，自动分级并输出诊断依据。</p>
+                    </div>
+                    <div class="feature-tile">
+                        <div class="feature-tile-head">
+                            <span class="feature-tile-icon"><i class="fas fa-project-diagram"></i></span>
+                            <h6>交互知识图谱</h6>
+                        </div>
+                        <p>力导向 / 环形双视图探索病害、药剂、症状与防治路径。</p>
+                    </div>
+                    <div class="feature-tile">
+                        <div class="feature-tile-head">
+                            <span class="feature-tile-icon"><i class="fas fa-file-import"></i></span>
+                            <h6>多源数据采集</h6>
+                        </div>
+                        <p>支持手动录入、CSV / Excel / JSON / 图片与网页文本解析。</p>
+                    </div>
+                    <div class="feature-tile">
+                        <div class="feature-tile-head">
+                            <span class="feature-tile-icon"><i class="fas fa-chart-line"></i></span>
+                            <h6>报告与历史追踪</h6>
+                        </div>
+                        <p>自动留存评估记录，支持 PDF / HTML / JSON 报告导出。</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="showcase-bottom">
+                <span class="metric-chip"><span class="dot"></span>密码单向哈希加密存储</span>
+                <span class="metric-chip"><span class="dot"></span>用户与管理员权限隔离</span>
+            </div>
+        </aside>
+
+        <main class="auth-panel">
+            <div class="auth-card-wrap">
+                <div class="auth-card">
+                    <div class="auth-card-accent"></div>
+                    <div class="auth-card-body">
+                        <div class="auth-mode-tabs" role="tablist">
+                            <a href="{{ url_for('auth.login') }}" class="auth-mode-tab">账号登录</a>
+                            <a href="{{ url_for('auth.register') }}" class="auth-mode-tab active">注册新账号</a>
+                        </div>
+
+                        <div class="auth-card-head">
+                            <h2>创建账号</h2>
+                            <p>填写基础信息，即刻开启智能知识评估</p>
+                        </div>
+
+                        {% with messages = get_flashed_messages(with_categories=true) %}
+                            {% if messages %}
+                                {% for category, message in messages %}
+                                    <div class="alert alert-{{ category }} mb-3">
+                                        <i class="fas {% if category == 'danger' %}fa-exclamation-circle{% elif category == 'success' %}fa-check-circle{% else %}fa-info-circle{% endif %} me-2"></i>
+                                        {{ message }}
+                                    </div>
+                                {% endfor %}
+                            {% endif %}
+                        {% endwith %}
+
+                        <form method="POST" action="{{ url_for('auth.register') }}" id="registerForm">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <div class="auth-field">
+                                <label for="username" class="form-label">用户名</label>
+                                <div class="auth-input-group">
+                                    <span class="auth-input-icon"><i class="far fa-user"></i></span>
+                                    <input type="text" id="username" name="username" placeholder="请输入用户名" autocomplete="username" required autofocus>
+                                </div>
+                                <p class="auth-hint">建议使用 3 位以上中英文或数字组合</p>
+                            </div>
+
+                            <div class="auth-field">
+                                <label for="password" class="form-label">密码</label>
+                                <div class="auth-input-group">
+                                    <span class="auth-input-icon"><i class="fas fa-lock"></i></span>
+                                    <input type="password" id="password" name="password" placeholder="请输入密码（不少于 6 位）" autocomplete="new-password" required>
+                                    <button type="button" class="auth-input-toggle" onclick="togglePwd('password', this)" aria-label="切换密码显示">
+                                        <i class="far fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="auth-field">
+                                <label for="password_confirm" class="form-label">确认密码</label>
+                                <div class="auth-input-group">
+                                    <span class="auth-input-icon"><i class="fas fa-lock"></i></span>
+                                    <input type="password" id="password_confirm" name="password_confirm" placeholder="请再次输入密码" autocomplete="new-password" required>
+                                    <button type="button" class="auth-input-toggle" onclick="togglePwd('password_confirm', this)" aria-label="切换密码显示">
+                                        <i class="far fa-eye"></i>
+                                    </button>
+                                </div>
+                                <p class="auth-hint" id="pwdMatchHint"></p>
+                            </div>
+
+                            <button type="submit" class="btn btn-brand auth-submit" id="registerSubmitBtn">
+                                <i class="fas fa-user-plus me-2"></i>立即注册
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <p class="auth-footnote">
+                    <i class="fas fa-shield-alt me-1"></i>安全注册 · 小麦病害知识质量评估系统
+                </p>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function togglePwd(id, btn) {
+            const input = document.getElementById(id);
+            const icon = btn.querySelector('i');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'far fa-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'far fa-eye';
+            }
+        }
+
+        const pwdEl = document.getElementById('password');
+        const confirmEl = document.getElementById('password_confirm');
+        const hintEl = document.getElementById('pwdMatchHint');
+        function checkMatch() {
+            if (!confirmEl.value) {
+                hintEl.textContent = '';
+                return;
+            }
+            if (pwdEl.value === confirmEl.value) {
+                hintEl.textContent = '两次输入的密码一致';
+                hintEl.style.color = '#1b7a46';
+            } else {
+                hintEl.textContent = '两次输入的密码不一致';
+                hintEl.style.color = '#c43d32';
+            }
+        }
+        pwdEl.addEventListener('input', checkMatch);
+        confirmEl.addEventListener('input', checkMatch);
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

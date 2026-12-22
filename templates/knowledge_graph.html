@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小麦病害知识图谱</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/theme.css') }}" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.2/dist/echarts.min.js"></script>
+    <style>
+        .kg-kpi-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .kg-workspace {
+            display: grid;
+            grid-template-columns: 244px 1fr 274px;
+            gap: 12px;
+            height: calc(100vh - 224px);
+            min-height: 490px;
+            max-height: 760px;
+            align-items: stretch;
+        }
+
+        .kg-rail {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-height: 0;
+            overflow-y: auto;
+        }
+
+        .graph-container {
+            background: var(--surface-card);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-lg);
+            padding: 10px;
+            position: relative;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            min-height: 0;
+        }
+
+        #knowledgeGraph {
+            width: 100%;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .control-panel,
+        .relation-legend,
+        .entity-info {
+            background: var(--surface-card);
+            border: 1px solid var(--border-hairline);
+            border-radius: 13px;
+            padding: 12px 14px;
+            box-shadow: var(--shadow-xs);
+            margin-bottom: 0;
+        }
+
+        .control-panel h5,
+        .entity-info h5,
+        .relation-legend h6 {
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .control-panel h5 i,
+        .entity-info h5 i,
+        .relation-legend h6 i {
+            color: var(--brand-primary);
+        }
+
+        .search-box {
+            position: relative;
+            margin-bottom: 8px;
+        }
+
+        .search-box .form-control {
+            padding: 7px 11px;
+            font-size: 0.84rem;
+        }
+
+        .search-box i {
+            position: absolute;
+            right: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 0.84rem;
+        }
+
+        .btn-custom {
+            background: var(--brand-primary);
+            color: #fff;
+            border: 1px solid var(--brand-primary);
+            border-radius: var(--radius-sm);
+            padding: 7px 12px;
+            font-weight: 600;
+            font-size: 0.82rem;
+        }
+
+        .btn-custom:hover {
+            background: var(--brand-primary-hover);
+            color: #fff;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 6px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .legend-color {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+            flex-shrink: 0;
+        }
+
+        .entity-info {
+            height: 100%;
+            overflow-y: auto;
+        }
+
+        .entity-card {
+            background: var(--surface-subtle);
+            border-radius: 9px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            border-left: 3px solid var(--brand-primary);
+            font-size: 0.84rem;
+        }
+
+        .loading-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.88);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: var(--radius-lg);
+            z-index: 20;
+        }
+
+        .spinner-custom {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border-hairline);
+            border-top: 3px solid var(--brand-primary);
+            border-radius: 50%;
+            animation: spin 0.9s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 1200px) {
+            .kg-workspace {
+                grid-template-columns: 1fr;
+                height: auto;
+                max-height: none;
+            }
+            #knowledgeGraph {
+                height: 520px;
+            }
+        }
+    </style>
+</head>
+<body>
+    {% set active_nav = 'kg' %}
+    {% include '_navbar.html' %}
+
+    <div class="page-shell">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title"><i class="fas fa-project-diagram"></i>小麦病害知识图谱</h1>
+                <p class="page-subtitle">可视化浏览小麦病害实体与语义关系网络</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('knowledge_graph_enhanced.enhanced_knowledge_graph') }}" class="btn btn-brand btn-sm">
+                    <i class="fas fa-sitemap me-1"></i>切换增强版图谱
+                </a>
+                <a href="{{ url_for('main.index') }}" class="btn btn-soft-secondary btn-sm">
+                    <i class="fas fa-arrow-left me-1"></i>返回工作台
+                </a>
+            </div>
+        </div>
+
+        <div class="kg-kpi-row">
+            <div class="kpi-card">
+                <span class="kpi-icon tone-green"><i class="fas fa-circle-dot"></i></span>
+                <div>
+                    <div class="kpi-value" id="nodeCount">0</div>
+                    <div class="kpi-label">实体节点</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-icon tone-teal"><i class="fas fa-share-nodes"></i></span>
+                <div>
+                    <div class="kpi-value" id="edgeCount">0</div>
+                    <div class="kpi-label">关系边</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-icon tone-amber"><i class="fas fa-tags"></i></span>
+                <div>
+                    <div class="kpi-value" id="relationTypeCount">0</div>
+                    <div class="kpi-label">关系类型</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="kg-workspace">
+            <aside class="kg-rail thin-scroll">
+                <div class="control-panel">
+                    <h5><i class="fas fa-search"></i>实体搜索</h5>
+                    <div class="search-box">
+                        <input type="text" class="form-control" id="entitySearch" placeholder="输入实体名称...">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <button class="btn btn-custom w-100" onclick="searchEntity()">
+                        <i class="fas fa-search me-1"></i>搜索定位
+                    </button>
+                </div>
+
+                <div class="control-panel">
+                    <h5><i class="fas fa-sliders"></i>图谱控制</h5>
+                    <button class="btn btn-custom w-100 mb-2" onclick="refreshGraph()">
+                        <i class="fas fa-sync-alt me-1"></i>刷新图谱
+                    </button>
+                    <button class="btn btn-outline-brand btn-sm w-100" onclick="resetView()">
+                        <i class="fas fa-compress-arrows-alt me-1"></i>重置视图
+                    </button>
+                </div>
+
+                <div class="relation-legend">
+                    <h6><i class="fas fa-tags"></i>关系类型</h6>
+                    <div id="relationLegend"></div>
+                </div>
+            </aside>
+
+            <main class="graph-container">
+                <div class="loading-overlay" id="loadingOverlay">
+                    <div class="spinner-custom"></div>
+                </div>
+                <div id="knowledgeGraph"></div>
+            </main>
+
+            <aside class="entity-info thin-scroll">
+                <h5><i class="fas fa-info-circle"></i>实体详情</h5>
+                <div id="entityDetails">
+                    <p class="text-muted text-center small my-4">点击图谱中的节点查看关联详情</p>
+                </div>
+            </aside>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let graphChart = null;
+        let graphData = { nodes: [], edges: [] };
+        
+        // 颜色配置（农科主题协调色板）
+        const colors = [
+            '#1e5631', '#c88a1e', '#1d6f7a', '#2c7a4b',
+            '#c43d32', '#6b5b95', '#a97214', '#536358'
+        ];
+        
+        // 初始化图谱
+        function initGraph() {
+            graphChart = echarts.init(document.getElementById('knowledgeGraph'));
+            
+            // 加载数据
+            loadGraphData();
+            
+            // 点击事件
+            graphChart.on('click', function(params) {
+                if (params.dataType === 'node') {
+                    showEntityDetails(params.data);
+                }
+            });
+        }
+        
+        // 加载图谱数据
+        function loadGraphData() {
+            showLoading(true);
+            
+            fetch('/api/knowledge-graph')
+                .then(response => response.json())
+                .then(data => {
+                    graphData = data;
+                    renderGraph(data);
+                    updateStats(data.stats);
+                    updateLegend(data.relation_types);
+                    showLoading(false);
+                })
+                .catch(error => {
+                    console.error('加载图谱数据失败:', error);
+                    showLoading(false);
+                    alert('加载图谱数据失败，请检查Neo4j数据库连接');
+                });
+        }
+        
+        // 渲染图谱
+        function renderGraph(data) {
+            const option = {
+                title: {
+                    text: '小麦病害知识图谱',
+                    subtext: '点击节点查看详情，滚轮缩放',
+                    left: 'center',
+                    textStyle: {
+                        fontSize: 18,
+                        fontWeight: 'bold'
+                    }
+                },
+                tooltip: {
+                    trigger: 'item',
+                    formatter: function(params) {
+                        if (params.dataType === 'node') {
+                            return `<strong>${params.data.name}</strong><br/>类型: ${params.data.type}`;
+                        } else {
+                            return `<strong>${params.data.relation}</strong><br/>置信度: ${(params.data.confidence * 100).toFixed(1)}%`;
+                        }
+                    }
+                },
+                legend: {
+                    show: false
+                },
+                series: [{
+                    type: 'graph',
+                    layout: 'force',
+                    edgeSymbol: ['none', 'arrow'],
+                    edgeSymbolSize: [4, 8],
+                    data: data.nodes.map((node, index) => ({
+                        ...node,
+                        symbolSize: 30 + Math.random() * 20,
+                        itemStyle: {
+                            color: colors[index % colors.length]
+                        },
+                        label: {
+                            show: true,
+                            position: 'bottom',
+                            formatter: '{b}'
+                        }
+                    })),
+                    links: data.edges.map(edge => ({
+                        source: edge.source,
+                        target: edge.target,
+                        relation: edge.relation,
+                        confidence: edge.confidence,
+                        label: {
+                            show: true,
+                            formatter: edge.relation,
+                            fontSize: 10
+                        },
+                        lineStyle: {
+                            curveness: 0.2,
+                            width: 1 + edge.confidence * 3
+                        }
+                    })),
+                    roam: true,
+                    draggable: true,
+                    focusNodeAdjacency: true,
+                    force: {
+                        repulsion: 300,
+                        gravity: 0.1,
+                        edgeLength: 150,
+                        layoutAnimation: true
+                    },
+                    emphasis: {
+                        focus: 'adjacency',
+                        lineStyle: {
+                            width: 4
+                        }
+                    }
+                }]
+            };
+            
+            graphChart.setOption(option);
+        }
+        
+        // 更新统计信息
+        function updateStats(stats) {
+            if (stats) {
+                document.getElementById('nodeCount').textContent = stats.node_count || 0;
+                document.getElementById('edgeCount').textContent = stats.edge_count || 0;
+                document.getElementById('relationTypeCount').textContent = 
+                    stats.relation_types ? stats.relation_types.length : 0;
+            }
+        }
+        
+        // 更新图例
+        function updateLegend(relationTypes) {
+            const legendContainer = document.getElementById('relationLegend');
+            legendContainer.innerHTML = '';
+            
+            if (relationTypes) {
+                relationTypes.forEach((type, index) => {
+                    const item = document.createElement('div');
+                    item.className = 'legend-item';
+                    item.innerHTML = `
+                        <div class="legend-color" style="background: ${colors[index % colors.length]}"></div>
+                        <span>${type.type} (${type.count})</span>
+                    `;
+                    legendContainer.appendChild(item);
+                });
+            }
+        }
+        
+        // 显示实体详情
+        function showEntityDetails(nodeData) {
+            const detailsContainer = document.getElementById('entityDetails');
+            
+            // 查找相关关系
+            const relatedEdges = graphData.edges.filter(edge => 
+                edge.source === nodeData.id || edge.target === nodeData.id
+            );
+            
+            let html = `
+                <div class="entity-card">
+                    <h6><i class="fas fa-tag"></i> 实体名称</h6>
+                    <p class="mb-0"><strong>${nodeData.name}</strong></p>
+                </div>
+                <div class="entity-card">
+                    <h6><i class="fas fa-info-circle"></i> 实体类型</h6>
+                    <p class="mb-0">${nodeData.type}</p>
+                </div>
+            `;
+            
+            if (relatedEdges.length > 0) {
+                html += '<div class="entity-card"><h6><i class="fas fa-link"></i> 相关关系</h6>';
+                relatedEdges.forEach(edge => {
+                    const isSource = edge.source === nodeData.id;
+                    const otherNode = isSource ? edge.target : edge.source;
+                    html += `
+                        <p class="mb-1">
+                            <span class="badge bg-primary">${edge.relation}</span>
+                            ${isSource ? '→' : '←'} ${otherNode}
+                        </p>
+                    `;
+                });
+                html += '</div>';
+            }
+            
+            detailsContainer.innerHTML = html;
+        }
+        
+        // 搜索实体
+        function searchEntity() {
+            const keyword = document.getElementById('entitySearch').value.trim();
+            if (!keyword) {
+                alert('请输入搜索关键词');
+                return;
+            }
+            
+            console.log('开始搜索:', keyword);
+            
+            fetch(`/api/search-entities?keyword=${encodeURIComponent(keyword)}`)
+                .then(response => {
+                    console.log('搜索响应状态:', response.status);
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('搜索响应数据:', data);
+                    if (data.entities && data.entities.length > 0) {
+                        console.log('找到实体:', data.entities.map(e => e.name));
+                        // 定位并高亮搜索结果
+                        locateAndHighlightNodes(data.entities.map(e => e.name));
+                    } else {
+                        console.log('未找到实体');
+                        alert('请正确输入实体');
+                    }
+                })
+                .catch(error => {
+                    console.error('搜索失败:', error);
+                    alert('搜索失败，请检查网络连接');
+                });
+        }
+        
+        // 定位并高亮节点
+        function locateAndHighlightNodes(nodeNames) {
+            console.log('开始定位节点:', nodeNames);
+            const option = graphChart.getOption();
+            const series = option.series[0];
+            
+            let foundNode = null;
+            let foundIndex = -1;
+            
+            // 查找匹配的节点
+            series.data.forEach((node, index) => {
+                console.log('检查节点:', node.name);
+                if (nodeNames.includes(node.name)) {
+                    console.log('找到匹配节点:', node.name, '索引:', index);
+                    // 高亮节点
+                    node.itemStyle = {
+                        ...node.itemStyle,
+                        borderColor: '#ff6b6b',
+                        borderWidth: 3,
+                        shadowBlur: 20,
+                        shadowColor: '#ff6b6b'
+                    };
+                    if (!foundNode) {
+                        foundNode = node;
+                        foundIndex = index;
+                    }
+                }
+            });
+            
+            graphChart.setOption(option);
+            
+            // 定位到找到的第一个节点
+            if (foundNode && foundIndex >= 0) {
+                console.log('定位到节点:', foundNode.name, '索引:', foundIndex);
+                
+                // 1. 显示提示框
+                graphChart.dispatchAction({
+                    type: 'showTip',
+                    seriesIndex: 0,
+                    dataIndex: foundIndex
+                });
+                
+                // 2. 聚焦到节点
+                graphChart.dispatchAction({
+                    type: 'focusNodeAdjacency',
+                    seriesIndex: 0,
+                    dataIndex: foundIndex
+                });
+                
+                // 3. 直接将节点移动到中心
+                const newOption = {
+                    series: [{
+                        type: 'graph',
+                        data: series.data.map((node, index) => {
+                            if (index === foundIndex) {
+                                // 将找到的节点移动到中心
+                                return {
+                                    ...node,
+                                    x: graphChart.getWidth() / 2,
+                                    y: graphChart.getHeight() / 2,
+                                    fx: graphChart.getWidth() / 2,
+                                    fy: graphChart.getHeight() / 2
+                                };
+                            }
+                            return node;
+                        }),
+                        force: {
+                            repulsion: 100,
+                            gravity: 0.5,
+                            edgeLength: 100,
+                            layoutAnimation: true
+                        }
+                    }]
+                };
+                
+                graphChart.setOption(newOption, true);
+                
+                // 4. 显示实体详情
+                showEntityDetails(foundNode);
+                
+                // 5. 显示成功提示
+                alert(`已定位到实体: ${foundNode.name}`);
+            } else {
+                console.log('未在图谱中找到匹配的节点');
+                alert('请正确输入实体');
+            }
+        }
+        
+        // 刷新图谱
+        function refreshGraph() {
+            loadGraphData();
+        }
+        
+        // 重置视图
+        function resetView() {
+            graphChart.dispatchAction({
+                type: 'restore'
+            });
+        }
+        
+        // 显示/隐藏加载动画
+        function showLoading(show) {
+            const overlay = document.getElementById('loadingOverlay');
+            overlay.style.display = show ? 'flex' : 'none';
+        }
+        
+        // 响应式调整
+        window.addEventListener('resize', function() {
+            if (graphChart) {
+                graphChart.resize();
+            }
+        });
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', initGraph);
+    </script>
+</body>
+</html>

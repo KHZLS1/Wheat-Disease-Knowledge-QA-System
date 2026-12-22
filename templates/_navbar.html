@@ -1,0 +1,63 @@
+<nav class="app-navbar" aria-label="主导航">
+    <a href="{{ url_for('main.index') }}" class="app-brand">
+        <span class="app-brand-mark"><i class="fas fa-seedling"></i></span>
+        <span>
+            小麦病害知识质量评估系统
+            <span class="app-brand-sub">SFLT · AHP · LLM 智能评估平台</span>
+        </span>
+    </a>
+
+    <ul class="app-nav-links">
+        <li>
+            <a href="{{ url_for('main.index') }}"
+               class="app-nav-link {% if active_nav == 'home' %}active{% endif %}">
+                <i class="fas fa-th-large"></i><span>工作台</span>
+            </a>
+        </li>
+        <li>
+            <a href="{{ url_for('knowledge_graph_enhanced.enhanced_knowledge_graph') }}"
+               class="app-nav-link {% if active_nav == 'kg' %}active{% endif %}">
+                <i class="fas fa-project-diagram"></i><span>知识图谱</span>
+            </a>
+        </li>
+        <li>
+            <a href="{{ url_for('main.history') }}"
+               class="app-nav-link {% if active_nav == 'history' %}active{% endif %}">
+                <i class="fas fa-clock-rotate-left"></i><span>评估历史</span>
+            </a>
+        </li>
+        {% if session.get('user_role') == 'admin' %}
+        <li>
+            <a href="{{ url_for('admin.admin_index') }}"
+               class="app-nav-link {% if active_nav == 'admin' %}active{% endif %}">
+                <i class="fas fa-database"></i><span>数据管理</span>
+            </a>
+        </li>
+        {% endif %}
+    </ul>
+
+    <div class="app-nav-user">
+        <button type="button" class="btn btn-outline-brand btn-sm d-inline-flex align-items-center gap-1"
+                id="navAiBtn" data-bs-toggle="modal" data-bs-target="#aiConfigModal"
+                title="配置大语言模型 API 接口">
+            <span class="ai-status-dot" id="navAiDot"></span>
+            <i class="fas fa-robot"></i>
+            <span>AI 配置</span>
+        </button>
+        <div class="user-pill">
+            <span class="user-avatar">{{ (session.get('username', 'U')[0])|upper }}</span>
+            <span>{{ session.get('username', '访客') }}</span>
+            <span class="role-chip {% if session.get('user_role') != 'admin' %}role-user{% endif %}">
+                {{ '管理员' if session.get('user_role') == 'admin' else '用户' }}
+            </span>
+        </div>
+        <button type="button" class="btn btn-soft-secondary btn-sm"
+                data-bs-toggle="modal" data-bs-target="#changePwdModal" title="修改密码">
+            <i class="fas fa-key"></i>
+        </button>
+        <a href="{{ url_for('auth.logout') }}" class="btn btn-soft-secondary btn-sm">
+            <i class="fas fa-sign-out-alt me-1"></i>退出
+        </a>
+    </div>
+</nav>
+{% include '_ai_config_modal.html' %}
